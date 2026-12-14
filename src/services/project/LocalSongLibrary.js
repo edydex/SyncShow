@@ -1141,7 +1141,7 @@ class LocalSongLibrary {
 
   async importFile(filePath, options = {}) {
     if (typeof filePath !== 'string' || !path.isAbsolute(filePath)) {
-      fail('INVALID_IMPORT', 'Choose a song file through SyncShow.');
+      fail('INVALID_IMPORT', 'Choose a song file through libre.show.');
     }
     const extension = path.extname(filePath).toLowerCase();
     if (!['.md', '.markdown', '.txt'].includes(extension)) fail('INVALID_IMPORT', 'Song imports must be Markdown or plain text.');

@@ -246,7 +246,7 @@ test('Prepare shares only the exact selected local sermon through an explicit CA
   assert.match(block, /exact Ready \(or currently Published\) revision/);
   assert.match(block, /Continue in Community opens that sermon in the manager review queue/);
   assert.match(block, /it does not publish or withdraw anything/);
-  assert.match(block, /Draft sermons stay in SyncShow until they are marked Ready/);
+  assert.match(block, /Draft sermons stay in libre\.show until they are marked Ready/);
   assert.match(block, /Manager changes do not arrive live on this card/);
   assert.match(block, /refresh the publication status after either action/);
   assert.match(block, /Synced does not mean published/);
@@ -1300,7 +1300,7 @@ test('song sharing is a separate exact-family review and local save has no Commu
   assert.match(html, /Review every original and translation below/);
   assert.match(
     html,
-    /SyncShow does not require a license number or rights evidence/
+    /libre\.show does not require a license number or rights evidence/
   );
 
   const documentSource = functionBlock(prepareSource, 'currentSongDocumentSource');
@@ -1591,7 +1591,7 @@ test('anonymous song links are a separate accessible Community scope with an exa
   assert.match(dialog, /id="songPublicLinkConfirmed"[^>]+required/);
   assert.match(
     dialog,
-    /SyncShow does not require a license number or rights evidence/
+    /libre\.show does not require a license number or rights evidence/
   );
   for (const optionalId of [
     'songPublicLinkLabel',

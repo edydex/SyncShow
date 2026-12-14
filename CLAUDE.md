@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-SyncShow is a local-first church presentation controller with configurable inputs and outputs, a native editor, optional PowerPoint/Google Drive/Heritage Community adapters, and a Prepare → Load → Show workflow. Russian, English, and Singers remain only the safe starter profile. Do not describe synchronization as zero-lag or frame-perfect without a measured venue test.
+libre.show (called SyncShow until 2.2) is a local-first church presentation controller with configurable inputs and outputs, a native editor, optional PowerPoint/Google Drive/Heritage Community adapters, and a Prepare → Load → Show workflow. Russian, English, and Singers remain only the safe starter profile. Do not describe synchronization as zero-lag or frame-perfect without a measured venue test.
 
 ## Build and Run Commands
 
@@ -76,6 +76,8 @@ The converter (`src/services/converter/`) handles PPTX to JPEG conversion:
 - **PlatformDetector.js** - Selects PowerPoint first on Windows, otherwise LibreOffice
 
 ## Key Conventions
+
+- **Name:** people see "libre.show". Keep SyncShow names where other software depends on them: the `Authorization: SyncShow <token>` header and `syncshow:` scopes (Heritage Community), `.syncshow-service` files, `window.SyncShow…` globals, format and storage tags inside `Buffer.from(...)`, the package name and `sync-show` settings folder (pinned in `main.js`), and `com.church.syncshow`.
 
 - **Configurable roles:** Input/output names, counts, routing, previews, and display assignments come from the saved venue Profile; Russian, English, and Singers are defaults rather than product limits
 - **Slide navigation:** Keyboard shortcuts (arrows, space, Home/End) for fast control — handled in the renderer (`app.js`) via `document keydown`, active only when the control panel window is focused

@@ -35,7 +35,7 @@ const TRACKED_FIXTURE_PATH = require.resolve(
 const CONTRACT = 'syncshow-packaged-operational-planning-restart-v1';
 const RESULT_FILE = 'packaged-operational-planning-restart.json';
 const PROFILE_MARKER_SOURCE = 'SyncShow isolated test user data v1\n';
-const EXPECTED_PRODUCT_NAME = 'SyncShow';
+const EXPECTED_PRODUCT_NAME = 'libre.show';
 const EXPECTED_BUNDLE_ID = 'com.church.syncshow';
 const EXPECTED_PREPARED_CUE_COUNT = 9;
 const EXPECTED_PREPARED_ROLE_IDS = Object.freeze([
@@ -160,7 +160,7 @@ function parseArguments(argv) {
     ) {
       fail(
         'INVALID_ARGUMENTS',
-        'Usage: node scripts/verify-packaged-operational-planning-electron.js --app /absolute/path/SyncShow.app --package-proof /absolute/path/package-proof.json --package-proof-sha256 <64-lowercase-hex> --proof-root /absolute/path/to/empty-or-new-evidence-directory'
+        'Usage: node scripts/verify-packaged-operational-planning-electron.js --app /absolute/path/libre.show.app --package-proof /absolute/path/package-proof.json --package-proof-sha256 <64-lowercase-hex> --proof-root /absolute/path/to/empty-or-new-evidence-directory'
       );
     }
     values.set(option, value);
@@ -433,7 +433,7 @@ async function resolvePackagedApp(rawAppPath) {
   await regularPath(rawAppPath, 'selected app bundle', 'directory');
   const appPath = await fsp.realpath(rawAppPath);
   if (path.basename(appPath) !== `${EXPECTED_PRODUCT_NAME}.app`) {
-    fail('WRONG_APP_BUNDLE', 'Choose the exact SyncShow.app bundle directory.');
+    fail('WRONG_APP_BUNDLE', 'Choose the exact libre.show.app bundle directory.');
   }
 
   const contentsPath = path.join(appPath, 'Contents');
@@ -583,7 +583,7 @@ async function resolvePackageProof(rawProofPath, expectedSha256, paths) {
   assert.equal(recordsDigest(retainedBundle.records), retainedBundle.recordsSha256);
   assert.deepEqual(paths.bundleManifest, retainedBundle);
   const executableRecords = retainedBundle.records.filter(
-    record => record?.path === 'Contents/MacOS/SyncShow'
+    record => record?.path === `Contents/MacOS/${EXPECTED_PRODUCT_NAME}`
   );
   assert.equal(executableRecords.length, 1);
   const executableRecord = executableRecords[0];

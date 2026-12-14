@@ -54,7 +54,7 @@ test('post-service recording intake explains private preservation and reviewed U
   assert.match(card, />Review local recording<\/button>/);
   assert.match(
     card,
-    /copied into SyncShow’s private local storage on this computer/
+    /copied into libre\.show’s private local storage on this computer/
   );
   assert.match(
     card,

@@ -32,7 +32,7 @@ class TranslationScreens {
     if (reason) throw new Error(reason);
     if (this.windows.has(outputId)) return this.windows.get(outputId).opening;
     const win = new this.BrowserWindow({
-      ...display.bounds, title: `SyncShow translation — ${output.name || outputId}`,
+      ...display.bounds, title: `libre.show translation — ${output.name || outputId}`,
       frame: false, fullscreen: false, fullscreenable: true, resizable: false,
       movable: false, minimizable: false, maximizable: false, skipTaskbar: true,
       alwaysOnTop: true, backgroundColor: '#000000', focusable: false, show: false,

@@ -247,19 +247,19 @@ class SermonProjectCommitCoordinator {
           { expectedRevision: journal.expectedSermonRevision }
         );
         sermonCurrent = true;
-        message = 'SyncShow completed a sermon-library pointer update that was interrupted after the service was saved.';
+        message = 'libre.show completed a sermon-library pointer update that was interrupted after the service was saved.';
       } catch (error) {
         if (error.code !== 'SERMON_CONFLICT') throw error;
-        message = 'The service kept its exact reviewed sermon revision, but the local sermon library has a newer current edit. SyncShow did not overwrite that edit.';
+        message = 'The service kept its exact reviewed sermon revision, but the local sermon library has a newer current edit. libre.show did not overwrite that edit.';
       }
     } else if (projectCommitted && !sermonCurrent) {
-      message = 'The service kept its exact reviewed sermon revision, but the local sermon library has a newer current edit. SyncShow did not overwrite that edit.';
+      message = 'The service kept its exact reviewed sermon revision, but the local sermon library has a newer current edit. libre.show did not overwrite that edit.';
     } else if (!journal.desiredProjectHash) {
       message = sermonCurrent
-        ? 'SyncShow cleared a legacy sermon transaction journal after preserving the current sermon revision.'
-        : 'SyncShow left the sermon-library pointer unchanged because a legacy transaction journal could not prove the full intended service revision.';
+        ? 'libre.show cleared a legacy sermon transaction journal after preserving the current sermon revision.'
+        : 'libre.show left the sermon-library pointer unchanged because a legacy transaction journal could not prove the full intended service revision.';
     } else if (!projectCommitted) {
-      message = 'SyncShow discarded an interrupted staged sermon edit because the service revision was not saved.';
+      message = 'libre.show discarded an interrupted staged sermon edit because the service revision was not saved.';
     }
 
     await this._clearJournal();
@@ -372,7 +372,7 @@ class SermonProjectCommitCoordinator {
             recovered: true,
             projectCommitted: true,
             sermonCurrent: false,
-            message: 'The service saved its exact reviewed sermon revision, but another sermon edit became current first. SyncShow preserved that newer edit.'
+            message: 'The service saved its exact reviewed sermon revision, but another sermon edit became current first. libre.show preserved that newer edit.'
           });
         }
       } catch (error) {
@@ -381,7 +381,7 @@ class SermonProjectCommitCoordinator {
           recovered: true,
           projectCommitted: true,
           sermonCurrent: false,
-          message: 'The service saved its exact reviewed sermon revision, but another sermon edit became current first. SyncShow preserved that newer edit.'
+          message: 'The service saved its exact reviewed sermon revision, but another sermon edit became current first. libre.show preserved that newer edit.'
         });
       }
 

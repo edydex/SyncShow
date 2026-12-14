@@ -94,7 +94,7 @@ jobs:
         run: |
           python3 - <<'PYCODE'
           import pathlib, subprocess
-          apps = list(pathlib.Path('dist').glob('mac*/SyncShow.app'))
+          apps = list(pathlib.Path('dist').glob('mac*/libre.show.app'))
           assert len(apps) == 1, apps
           subprocess.run(['codesign', '--verify', '--deep', '--strict', str(apps[0])], check=True)
           PYCODE

@@ -30,9 +30,9 @@ function publicFailure(error) {
   const messages = {
     EMPTY_SONG: 'This file does not contain any song lyrics.',
     INVALID_IMPORT: 'This file could not be read as safe Markdown or plain text.',
-    INVALID_SONG: 'This file is not a valid SyncShow song document.',
+    INVALID_SONG: 'This file is not a valid libre.show song document.',
     INVALID_SONG_ID: 'This file has an invalid song id.',
-    INVALID_TEXT: 'This file contains text that SyncShow cannot safely import.',
+    INVALID_TEXT: 'This file contains text that libre.show cannot safely import.',
     INVALID_UTF8: 'This file is not valid UTF-8 text.',
     MISSING_TEXT: 'This file does not contain the required song text.',
     SOURCE_TOO_LARGE: 'This song file is too large to import.',

@@ -731,7 +731,7 @@ function assertKnownSchemaVersion(value) {
   if (value > CURRENT_PROFILE_SCHEMA_VERSION) {
     fail(
       'UNSUPPORTED_SCHEMA_VERSION',
-      `This profile uses schema version ${value}, but this SyncShow build supports up to version ${CURRENT_PROFILE_SCHEMA_VERSION}.`,
+      `This profile uses schema version ${value}, but this libre.show build supports up to version ${CURRENT_PROFILE_SCHEMA_VERSION}.`,
       { schemaVersion: value, supportedVersion: CURRENT_PROFILE_SCHEMA_VERSION }
     );
   }

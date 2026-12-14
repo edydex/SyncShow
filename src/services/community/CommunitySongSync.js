@@ -234,12 +234,12 @@ function reviewedSubmissionFields(review, visibility) {
   const evidence = review.evidence
     ? `Evidence: ${review.evidence}`
     : review.basis === 'church-managed'
-      ? 'Licenses and permissions are managed by the hosting church outside SyncShow.'
+      ? 'Licenses and permissions are managed by the hosting church outside libre.show.'
       : `Basis confirmed: ${review.basis}`;
   return Object.freeze({
     rightsStatus,
     rightsNotes: [
-      `SyncShow reviewed submission for ${access}.`,
+      `libre.show reviewed submission for ${access}.`,
       evidence,
       `Exact family revision: ${review.familyRevision}`,
       `Reviewed at: ${review.reviewedAt}`
@@ -285,7 +285,7 @@ function assertRemoteSongIdentity(remote, syncId) {
   if (remote?.syncId !== syncId) {
     fail(
       'REMOTE_ID_MISMATCH',
-      'Heritage Community returned a different song identity, so SyncShow did not use it.'
+      'Heritage Community returned a different song identity, so libre.show did not use it.'
     );
   }
   return remote;
@@ -296,7 +296,7 @@ function assertRemoteSongContinuity(previous, remote) {
   if (remote.syncVersion < previous.syncVersion) {
     fail(
       'REMOTE_VERSION_REGRESSION',
-      'Heritage Community moved the song version backwards, so SyncShow did not use it.'
+      'Heritage Community moved the song version backwards, so libre.show did not use it.'
     );
   }
   if (remote.syncVersion !== previous.syncVersion) return remote;
@@ -335,7 +335,7 @@ function assertRemoteSongContinuity(previous, remote) {
     || documentsChanged) {
     fail(
       'REMOTE_VERSION_REUSE',
-      'Heritage Community reused a song version for different content, so SyncShow did not use it.'
+      'Heritage Community reused a song version for different content, so libre.show did not use it.'
     );
   }
   return remote;
@@ -357,13 +357,13 @@ function assertSongMutationResponse(remote, {
       && remote.syncVersion <= expectedSyncVersion)) {
     fail(
       'REMOTE_VERSION_REUSE',
-      'Heritage Community did not advance the song version, so SyncShow did not checkpoint the write.'
+      'Heritage Community did not advance the song version, so libre.show did not checkpoint the write.'
     );
   }
   if (remote.archived) {
     fail(
       'REMOTE_ARCHIVED',
-      'Heritage Community returned an archived song after the write, so SyncShow did not checkpoint it.'
+      'Heritage Community returned an archived song after the write, so libre.show did not checkpoint it.'
     );
   }
   if (syncDocuments !== null) {
@@ -380,14 +380,14 @@ function assertSongMutationResponse(remote, {
       })) {
       fail(
         'REMOTE_CONTENT_MISMATCH',
-        'Heritage Community did not confirm the exact song documents, so SyncShow did not checkpoint the write.'
+        'Heritage Community did not confirm the exact song documents, so libre.show did not checkpoint the write.'
       );
     }
   }
   if (remote.visibility !== visibility || remote.publishAt !== publishAt) {
     fail(
       'COMMUNITY_VISIBILITY_NOT_APPLIED',
-      'Heritage Community did not confirm the requested song access, so SyncShow did not checkpoint the write.'
+      'Heritage Community did not confirm the requested song access, so libre.show did not checkpoint the write.'
     );
   }
   if ((rightsStatus !== null
@@ -398,7 +398,7 @@ function assertSongMutationResponse(remote, {
       && remote.rightsNotes !== rightsNotes)) {
     fail(
       'REMOTE_RIGHTS_REVIEW_MISMATCH',
-      'Heritage Community did not confirm the reviewed song rights evidence, so SyncShow did not checkpoint the write.'
+      'Heritage Community did not confirm the reviewed song rights evidence, so libre.show did not checkpoint the write.'
     );
   }
   return remote;
@@ -434,7 +434,7 @@ function assertPrivateDemotion(remote, {
         actualById.get(id) !== revision)) {
       fail(
         'REMOTE_CONTENT_MISMATCH',
-        'Heritage Community changed song documents while restricting access, so SyncShow did not checkpoint the write.'
+        'Heritage Community changed song documents while restricting access, so libre.show did not checkpoint the write.'
       );
     }
   }
@@ -1864,7 +1864,7 @@ class CommunitySongSync {
           result.warnings.push({
             code: 'REMOTE_ARCHIVED',
             syncId: songState.syncId,
-            message: 'The Community song is archived; SyncShow did not silently restore it.'
+            message: 'The Community song is archived; libre.show did not silently restore it.'
           });
           continue;
         }
@@ -2230,7 +2230,7 @@ class CommunitySongSync {
       && missingTrackedDocumentIds(family, songState.documents).length > 0) {
       fail(
         'MISSING_LOCAL_DOCUMENTS',
-        'Restore the missing local song documents, or keep the Community copy. SyncShow will not delete them from Community without a deliberate removal workflow.'
+        'Restore the missing local song documents, or keep the Community copy. libre.show will not delete them from Community without a deliberate removal workflow.'
       );
     }
     const accessToken = this._token(await this.accessTokenProvider());

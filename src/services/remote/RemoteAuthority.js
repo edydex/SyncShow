@@ -122,7 +122,7 @@ class RemoteAuthority extends EventEmitter {
   redeem({ ticket, code, deviceName } = {}) {
     const grant = this.pairingGrant;
     if (!grant) {
-      throw new RemoteProtocolError('PAIRING_CLOSED', 'Open pairing on the SyncShow computer first', 423);
+      throw new RemoteProtocolError('PAIRING_CLOSED', 'Open pairing on the libre.show computer first', 423);
     }
     if (this.now() >= grant.expiresAt) {
       this.pairingGrant = null;
@@ -184,7 +184,7 @@ class RemoteAuthority extends EventEmitter {
     if (!credential
       || !DEVICE_ID_PATTERN.test(credential.deviceId)
       || !DEVICE_SECRET_PATTERN.test(credential.secret)) {
-      throw new RemoteProtocolError('AUTH_REQUIRED', 'Pair this device with SyncShow first', 401);
+      throw new RemoteProtocolError('AUTH_REQUIRED', 'Pair this device with libre.show first', 401);
     }
     const record = this.devices.get(credential.deviceId);
     if (!record || record.epochId !== this.epochId) {

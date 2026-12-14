@@ -41,7 +41,7 @@ function serializeConversionFailure(error) {
   if (powerPointInUse) {
     message = error?.powerPointError
       ? 'PowerPoint was open and the LibreOffice fallback also could not convert this slideshow. Close PowerPoint, then retry.'
-      : 'PowerPoint is open. Close PowerPoint, then retry. SyncShow will not close or change PowerPoint.';
+      : 'PowerPoint is open. Close PowerPoint, then retry. libre.show will not close or change PowerPoint.';
   }
 
   return {

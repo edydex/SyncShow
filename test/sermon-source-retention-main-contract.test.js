@@ -392,7 +392,7 @@ test('renderer exposes removal only for a fresh eligible aggregate and schedules
   assert.equal(elements.btnCheckSermonStorage.disabled, true);
   assert.match(
     elements.sermonStorageStatusDetail.textContent,
-    /Nothing was removed while SyncShow was open/
+    /Nothing was removed while libre\.show was open/
   );
 
   assert.throws(

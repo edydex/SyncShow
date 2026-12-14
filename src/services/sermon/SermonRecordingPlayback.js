@@ -159,21 +159,21 @@ class SermonRecordingPlaybackAuthority {
         if (!token) {
           fail(
             'PLAYBACK_TOKEN_UNAVAILABLE',
-            'SyncShow could not create a private recording playback token.'
+            'libre.show could not create a private recording playback token.'
           );
         }
         const issuedAt = this.now();
         if (!Number.isSafeInteger(issuedAt) || issuedAt < 0) {
           fail(
             'PLAYBACK_CLOCK_UNAVAILABLE',
-            'SyncShow could not create a private recording playback session.'
+            'libre.show could not create a private recording playback session.'
           );
         }
         const expiresAt = issuedAt + this.ttlMs;
         if (!Number.isSafeInteger(expiresAt)) {
           fail(
             'PLAYBACK_CLOCK_UNAVAILABLE',
-            'SyncShow could not create a private recording playback session.'
+            'libre.show could not create a private recording playback session.'
           );
         }
         const entry = Object.freeze({

@@ -344,8 +344,8 @@ class ServiceProjectStore {
       ? {
           source: selectedPointer.recoveredFrom,
           message: selectedPointer.recoveredFrom === 'revision-scan'
-            ? 'SyncShow recovered the newest checksum-valid saved revision.'
-            : 'SyncShow opened the last known-good pointer backup.'
+            ? 'libre.show recovered the newest checksum-valid saved revision.'
+            : 'libre.show opened the last known-good pointer backup.'
         }
       : null;
     return {
@@ -1315,7 +1315,7 @@ class ServiceProjectStore {
     if (query.length > 120) fail('QUERY_TOO_LONG', 'Project search must be 120 characters or fewer.');
     const tokens = query.toLowerCase().split(/\s+/).filter(Boolean);
     const entries = await fs.readdir(this.rootPath, { withFileTypes: true });
-    if (entries.length > MAX_PROJECTS) fail('TOO_MANY_PROJECTS', `SyncShow can index at most ${MAX_PROJECTS} local projects.`);
+    if (entries.length > MAX_PROJECTS) fail('TOO_MANY_PROJECTS', `libre.show can index at most ${MAX_PROJECTS} local projects.`);
     const results = [];
     for (const entry of entries) {
       if (!entry.isDirectory() || !PROJECT_DIRECTORY_PATTERN.test(entry.name)) continue;
@@ -1393,7 +1393,7 @@ class ServiceProjectStore {
     if (entries.length > MAX_PROJECTS) {
       fail(
         'TOO_MANY_PROJECTS',
-        `SyncShow can index at most ${MAX_PROJECTS} local projects.`
+        `libre.show can index at most ${MAX_PROJECTS} local projects.`
       );
     }
 
@@ -1477,7 +1477,7 @@ class ServiceProjectStore {
       : String(options.workflowMode);
     const entries = await fs.readdir(this.rootPath, { withFileTypes: true });
     if (entries.length > MAX_PROJECTS) {
-      fail('TOO_MANY_PROJECTS', `SyncShow can index at most ${MAX_PROJECTS} local projects.`);
+      fail('TOO_MANY_PROJECTS', `libre.show can index at most ${MAX_PROJECTS} local projects.`);
     }
     const matches = [];
     for (const entry of entries) {
@@ -1569,7 +1569,7 @@ class ServiceProjectStore {
   async _importImage(projectId, options = {}, updateProject = null) {
     await this.initialize();
     if (typeof options.sourcePath !== 'string' || !path.isAbsolute(options.sourcePath)) {
-      fail('INVALID_IMAGE_IMPORT', 'Choose an image through SyncShow.');
+      fail('INVALID_IMAGE_IMPORT', 'Choose an image through libre.show.');
     }
     const projectDirectory = await this._ensureProjectDirectories(projectId);
     return withExclusiveFileLock(path.join(projectDirectory, '.write-lock'), async () => {
@@ -1717,7 +1717,7 @@ class ServiceProjectStore {
   async _importVideo(projectId, options = {}, updateProject = null) {
     await this.initialize();
     if (typeof options.sourcePath !== 'string' || !path.isAbsolute(options.sourcePath)) {
-      fail('INVALID_VIDEO_IMPORT', 'Choose a video through SyncShow.');
+      fail('INVALID_VIDEO_IMPORT', 'Choose a video through libre.show.');
     }
     const projectDirectory = await this._ensureProjectDirectories(projectId);
     return withExclusiveFileLock(path.join(projectDirectory, '.write-lock'), async () => {
@@ -2038,7 +2038,7 @@ class ServiceProjectStore {
       forked = true;
     }
 
-    fail('PORTABLE_IMPORT_COLLISION', 'SyncShow could not allocate a safe local project id for this import.');
+    fail('PORTABLE_IMPORT_COLLISION', 'libre.show could not allocate a safe local project id for this import.');
   }
 
   async collectSermonSourceObjectReferences(options = {}) {

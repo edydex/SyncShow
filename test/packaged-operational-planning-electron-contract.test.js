@@ -250,7 +250,7 @@ test('retained audited package proof is byte- and identity-bound before launch',
   );
   assert.match(
     verifierSource,
-    /record\?\.path === 'Contents\/MacOS\/SyncShow'/
+    /record\?\.path === `Contents\/MacOS\/\$\{EXPECTED_PRODUCT_NAME\}`/
   );
   assert.match(verifierSource, /executableRecords\.length, 1/);
   assert.match(

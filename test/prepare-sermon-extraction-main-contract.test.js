@@ -1474,7 +1474,7 @@ test('receipt failure after commit returns canonical success with an honest warn
   assert.equal(proposals.has(PROPOSAL_TOKEN), false);
   assert.deepEqual(plain(result.reviewPersistenceWarning), {
     code: 'SERMON_EXTRACTION_REVIEW_NOT_SAVED',
-    message: 'The sermon and service were saved, but the private extraction review record was not. This source may need review again after restarting SyncShow.'
+    message: 'The sermon and service were saved, but the private extraction review record was not. This source may need review again after restarting libre.show.'
   });
   assert.equal(
     JSON.stringify(result).includes('private path and storage details'),

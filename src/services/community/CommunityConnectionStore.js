@@ -120,7 +120,7 @@ function normalizeServerUrl(value, label, { api = false } = {}) {
   if (api
     && url.pathname !== '/api/community/syncshow/v1'
     && !url.pathname.startsWith('/api/community/syncshow/v1/')) {
-    fail('INVALID_CONNECTION', `${label} is not a SyncShow community endpoint.`);
+    fail('INVALID_CONNECTION', `${label} is not a libre.show community endpoint.`);
   }
   url.pathname = api ? url.pathname.replace(/\/+$/, '') : '/';
   return url.toString();
@@ -434,7 +434,7 @@ class CommunityConnectionStore {
   }
 
   _unavailableMessage() {
-    return 'Community credential storage is unavailable. Fully quit and reopen SyncShow, then connect with your Community admin account.';
+    return 'Community credential storage is unavailable. Fully quit and reopen libre.show, then connect with your Community admin account.';
   }
 
   async _boundedAsyncStorageOperation(operation) {

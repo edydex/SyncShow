@@ -2045,7 +2045,7 @@ function applyReviewedSongRangeReplacement(
   if (typeof replaceProjectItemRange !== 'function') {
     fail(
       'RANGE_REPLACEMENT_UNAVAILABLE',
-      'This SyncShow build does not yet support atomic project-item range replacement.'
+      'This libre.show build does not yet support atomic project-item range replacement.'
     );
   }
   try {

@@ -80,7 +80,7 @@ test('desktop Show exposes an accessible Remote tile, persistent off switch, and
   assert.match(desktopHtml, /id="remotePairQr"[^>]+alt="[^"]+"/);
   assert.match(desktopHtml, /id="remotePairCode"[^>]+aria-label="[^"]+"/);
   assert.match(desktopHtml, /id="btnRevokeRemoteDevices"[^>]*>Disconnect all phones</);
-  assert.match(desktopHtml, /Only this SyncShow computer can turn Remote on or off or disconnect phones/);
+  assert.match(desktopHtml, /Only this libre\.show computer can turn Remote on or off or disconnect phones/);
   assert.match(desktopCss, /\.remote-live-strip\s*\{/);
   assert.match(desktopCss, /\.remote-dialog\s*\{/);
   assert.match(desktopCss, /@media \(prefers-reduced-motion: reduce\)/);

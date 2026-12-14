@@ -10,7 +10,7 @@ const ISOLATED_TEST_USER_DATA_MARKER = '.syncshow-isolated-test-user-data';
 const MARKER_SOURCE = 'SyncShow isolated test user data v1\n';
 
 function fail() {
-  throw new Error('SyncShow could not activate its isolated test profile.');
+  throw new Error('libre.show could not activate its isolated test profile.');
 }
 
 function confinedChild(rootPath, candidatePath) {

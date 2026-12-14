@@ -11206,3 +11206,8 @@ button.mini-preview-img:focus-visible { outline:2px solid #84a8d0; outline-offse
 .screen-shortage .btn {justify-self:start;}
 .show-left-out {display:block; max-width:40ch; margin-top:3px; font-size:11px; color:#f3ce82; font-weight:600;}
 .show-left-out[hidden] {display:none;}
+
+/* Load: the church's services by date; today's is marked. */
+.church-service-library { margin-bottom: 18px; }
+.local-service-row.is-today { border-color: rgba(104, 144, 255, 0.52); }
+.local-service-row.is-today small { color: var(--text); }

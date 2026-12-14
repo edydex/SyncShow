@@ -403,33 +403,33 @@
 
   function normalizeReadinessIdentifier(value, field) {
     if (typeof value !== 'string' || !RENDER_ID_PATTERN.test(value)) {
-      throw new Error(`SyncShow returned an invalid ${field}.`);
+      throw new Error(`libre.show returned an invalid ${field}.`);
     }
     return value;
   }
 
   function normalizeReadinessIdentifierList(value, field, maximum = 10_000) {
     if (!Array.isArray(value) || value.length > maximum) {
-      throw new Error(`SyncShow returned an invalid ${field}.`);
+      throw new Error(`libre.show returned an invalid ${field}.`);
     }
     const ids = value.map(entry =>
       normalizeReadinessIdentifier(entry, field));
     if (new Set(ids).size !== ids.length) {
-      throw new Error(`SyncShow returned duplicate values in ${field}.`);
+      throw new Error(`libre.show returned duplicate values in ${field}.`);
     }
     return Object.freeze(ids);
   }
 
   function normalizeReadinessCount(value, field) {
     if (!Number.isSafeInteger(value) || value < 0 || value > 1_000_000) {
-      throw new Error(`SyncShow returned an invalid ${field}.`);
+      throw new Error(`libre.show returned an invalid ${field}.`);
     }
     return value;
   }
 
   function normalizeServiceReadinessEvidence(checkId, rawEvidence, project) {
     if (!rawEvidence || typeof rawEvidence !== 'object' || Array.isArray(rawEvidence)) {
-      throw new Error('SyncShow returned invalid service-readiness evidence.');
+      throw new Error('libre.show returned invalid service-readiness evidence.');
     }
     if (checkId === 'compilable-nonempty') {
       const cueCount = normalizeReadinessCount(
@@ -451,7 +451,7 @@
       );
       const count = normalizeReadinessCount(rawEvidence.count, `${checkId} count`);
       if (count !== itemIds.length) {
-        throw new Error('SyncShow returned inconsistent service-readiness evidence.');
+        throw new Error('libre.show returned inconsistent service-readiness evidence.');
       }
       return Object.freeze({ count, itemIds });
     }
@@ -467,18 +467,18 @@
       if (count !== sermonRevisionIds.length
         || !Array.isArray(rawEvidence.ambiguousOwnerSets)
         || rawEvidence.ambiguousOwnerSets.length > 1000) {
-        throw new Error('SyncShow returned inconsistent exact-sermon evidence.');
+        throw new Error('libre.show returned inconsistent exact-sermon evidence.');
       }
       const ambiguousOwnerSets = rawEvidence.ambiguousOwnerSets.map(entry => {
         if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
-          throw new Error('SyncShow returned invalid ambiguous-sermon evidence.');
+          throw new Error('libre.show returned invalid ambiguous-sermon evidence.');
         }
         const itemIds = normalizeReadinessIdentifierList(
           entry.itemIds,
           'ambiguous sermon owner IDs'
         );
         if (itemIds.length < 2) {
-          throw new Error('SyncShow returned incomplete ambiguous-sermon evidence.');
+          throw new Error('libre.show returned incomplete ambiguous-sermon evidence.');
         }
         return Object.freeze({
           resourceId: normalizeReadinessIdentifier(
@@ -514,7 +514,7 @@
       const required = new Set(requiredSermonResourceIds);
       if (count !== itemIds.length
         || missingSermonResourceIds.some(resourceId => !required.has(resourceId))) {
-        throw new Error('SyncShow returned inconsistent sermon-reading evidence.');
+        throw new Error('libre.show returned inconsistent sermon-reading evidence.');
       }
       return Object.freeze({
         count,
@@ -540,11 +540,11 @@
       if (missingChannelIds.some(channelId => covered.has(channelId))
         || reported.length !== configured.length
         || reported.some(channelId => !configured.includes(channelId))) {
-        throw new Error('SyncShow returned inconsistent output-coverage evidence.');
+        throw new Error('libre.show returned inconsistent output-coverage evidence.');
       }
       return Object.freeze({ coveredChannelIds, missingChannelIds });
     }
-    throw new Error('SyncShow returned evidence for an unknown readiness check.');
+    throw new Error('libre.show returned evidence for an unknown readiness check.');
   }
 
   function serviceReadinessEvidencePassed(checkId, evidence) {
@@ -570,7 +570,7 @@
   function normalizeServiceReadinessReport(payload, project = null) {
     if (payload === null || payload === undefined) return null;
     if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
-      throw new Error('SyncShow returned an invalid service-readiness report.');
+      throw new Error('libre.show returned an invalid service-readiness report.');
     }
     if (
       payload.schemaVersion !== 1
@@ -580,7 +580,7 @@
       || !Array.isArray(payload.checks)
       || payload.checks.length !== SERVICE_READINESS_CHECKS.length
     ) {
-      throw new Error('SyncShow returned a readiness report for a different service contract.');
+      throw new Error('libre.show returned a readiness report for a different service contract.');
     }
 
     const checks = payload.checks.map((rawCheck, index) => {
@@ -609,7 +609,7 @@
         || message.length > 1000
         || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(message)
       ) {
-        throw new Error('SyncShow returned an invalid service-readiness check.');
+        throw new Error('libre.show returned an invalid service-readiness check.');
       }
       const waiverReason = typeof rawCheck.waiverReason === 'string'
         ? rawCheck.waiverReason.trim()
@@ -620,14 +620,14 @@
         || waiverReason.length > 500
         || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(waiverReason)
       ) {
-        throw new Error('SyncShow returned an invalid service-readiness exception.');
+        throw new Error('libre.show returned an invalid service-readiness exception.');
       }
       const evidencePassed = serviceReadinessEvidencePassed(
         contract.id,
         evidence
       );
       if ((status === 'pass') !== evidencePassed) {
-        throw new Error('SyncShow returned a readiness status that conflicts with its evidence.');
+        throw new Error('libre.show returned a readiness status that conflicts with its evidence.');
       }
       return Object.freeze({
         id: contract.id,
@@ -659,7 +659,7 @@
       || (project && payload.planning?.status !== planningStatus)
       || checks[0].evidence.cueCount !== payload.cueCount
     ) {
-      throw new Error('SyncShow returned an internally inconsistent service-readiness report.');
+      throw new Error('libre.show returned an internally inconsistent service-readiness report.');
     }
     return Object.freeze({
       projectId: payload.projectId,
@@ -2079,7 +2079,7 @@
 
   function currentServiceSongFamilyExactKeys(value, expectedKeys, label) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
-      throw new Error(`SyncShow returned an invalid ${label}.`);
+      throw new Error(`libre.show returned an invalid ${label}.`);
     }
     const expected = new Set(expectedKeys);
     const actual = Object.keys(value);
@@ -2087,7 +2087,7 @@
       actual.length !== expected.size
       || actual.some(key => !expected.has(key))
     ) {
-      throw new Error(`SyncShow returned unsupported ${label} details.`);
+      throw new Error(`libre.show returned unsupported ${label} details.`);
     }
   }
 
@@ -2098,7 +2098,7 @@
     { required = true, input = false } = {}
   ) {
     if (typeof value !== 'string') {
-      throw new Error(`${input ? '' : 'SyncShow returned an invalid '}${label}.`);
+      throw new Error(`${input ? '' : 'libre.show returned an invalid '}${label}.`);
     }
     const normalized = value.trim().normalize('NFC');
     if (
@@ -2106,7 +2106,7 @@
       || normalized.length > maximum
       || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(normalized)
     ) {
-      throw new Error(`${input ? '' : 'SyncShow returned an invalid '}${label}.`);
+      throw new Error(`${input ? '' : 'libre.show returned an invalid '}${label}.`);
     }
     return normalized;
   }
@@ -2118,7 +2118,7 @@
       || !Number.isFinite(Date.parse(normalized))
       || new Date(normalized).toISOString() !== normalized
     ) {
-      throw new Error(`SyncShow returned an invalid ${label}.`);
+      throw new Error(`libre.show returned an invalid ${label}.`);
     }
     return normalized;
   }
@@ -2137,7 +2137,7 @@
       || value.length > maximumLines
       || (!allowEmpty && value.length < 1)
     ) {
-      throw new Error(`SyncShow returned invalid ${label}.`);
+      throw new Error(`libre.show returned invalid ${label}.`);
     }
     let totalCharacters = 0;
     let hasText = false;
@@ -2148,7 +2148,7 @@
         || /[\0\r\n]/u.test(line)
       ) {
         throw new Error(
-          `SyncShow returned invalid ${label} line ${index + 1}.`
+          `libre.show returned invalid ${label} line ${index + 1}.`
         );
       }
       totalCharacters += line.length;
@@ -2159,7 +2159,7 @@
       totalCharacters > maximumCharacters
       || (!allowEmpty && !hasText)
     ) {
-      throw new Error(`SyncShow returned oversized or empty ${label}.`);
+      throw new Error(`libre.show returned oversized or empty ${label}.`);
     }
     return Object.freeze(lines);
   }
@@ -2260,7 +2260,7 @@
       || lineCount < 1
       || lineCount > 10_000
     ) {
-      throw new Error(`SyncShow returned an invalid ${label}.`);
+      throw new Error(`libre.show returned an invalid ${label}.`);
     }
     return Object.freeze({
       songId,
@@ -2283,7 +2283,7 @@
       || value.length > 35
       || /[\u0000-\u001f\u007f]/u.test(value)
     ) {
-      throw new Error(`SyncShow returned an invalid ${label}.`);
+      throw new Error(`libre.show returned an invalid ${label}.`);
     }
     return value;
   }
@@ -2456,7 +2456,7 @@
     );
     if (!/^[A-Za-z0-9_-]{32}$/u.test(reviewToken)) {
       throw new Error(
-        'SyncShow returned an invalid PowerPoint song-family review token.'
+        'libre.show returned an invalid PowerPoint song-family review token.'
       );
     }
     currentServiceSongFamilyExactKeys(
@@ -2472,7 +2472,7 @@
       || payload.family.members.length > 2
     ) {
       throw new Error(
-        'SyncShow returned an invalid PowerPoint song-family summary.'
+        'libre.show returned an invalid PowerPoint song-family summary.'
       );
     }
     const members = payload.family.members.map((rawMember, index) => {
@@ -2542,7 +2542,7 @@
           || rawMember.titleCardEvidence.lines.length !== 0
         ) {
           throw new Error(
-            'SyncShow returned invalid manual title-card evidence.'
+            'libre.show returned invalid manual title-card evidence.'
           );
         }
         titleCardEvidence = Object.freeze({
@@ -2569,7 +2569,7 @@
           || titleSlideNumber > 1_000
         ) {
           throw new Error(
-            'SyncShow returned invalid template title-card evidence.'
+            'libre.show returned invalid template title-card evidence.'
           );
         }
         titleCardEvidence = Object.freeze({
@@ -2605,7 +2605,7 @@
         )
       ) {
         throw new Error(
-          'SyncShow returned an invalid PowerPoint song-family member.'
+          'libre.show returned an invalid PowerPoint song-family member.'
         );
       }
       return Object.freeze({
@@ -2632,7 +2632,7 @@
         ))
     ) {
       throw new Error(
-        'SyncShow returned an inconsistent PowerPoint song family.'
+        'libre.show returned an inconsistent PowerPoint song family.'
       );
     }
     if (
@@ -2640,7 +2640,7 @@
       || payload.retainedTranslations.length > 9_999
     ) {
       throw new Error(
-        'SyncShow returned invalid retained song translations.'
+        'libre.show returned invalid retained song translations.'
       );
     }
     const capturedSongIds = new Set(members.map(member => member.songId));
@@ -2657,7 +2657,7 @@
           || retainedSongIds.has(identity.songId)
         ) {
           throw new Error(
-            'SyncShow returned an inconsistent retained song translation.'
+            'libre.show returned an inconsistent retained song translation.'
           );
         }
         retainedSongIds.add(identity.songId);
@@ -2670,7 +2670,7 @@
       || payload.occurrences.length > 200
     ) {
       throw new Error(
-        'SyncShow returned invalid PowerPoint song occurrences.'
+        'libre.show returned invalid PowerPoint song occurrences.'
       );
     }
     const familyMemberKeys = new Set(members.map(member => member.memberKey));
@@ -2697,7 +2697,7 @@
         || rawOccurrence.members.length !== members.length
       ) {
         throw new Error(
-          'SyncShow returned an invalid PowerPoint song occurrence.'
+          'libre.show returned an invalid PowerPoint song occurrence.'
         );
       }
       occurrenceIds.add(occurrenceId);
@@ -2739,7 +2739,7 @@
             || aggregateLines > 10_000
           ) {
             throw new Error(
-              'SyncShow returned an invalid PowerPoint song occurrence member.'
+              'libre.show returned an invalid PowerPoint song occurrence member.'
             );
           }
           seenMemberKeys.add(memberKey);
@@ -2790,7 +2790,7 @@
         )
       ) {
         throw new Error(
-          'SyncShow returned an invalid PowerPoint song occurrence suggestion.'
+          'libre.show returned an invalid PowerPoint song occurrence suggestion.'
         );
       }
       return Object.freeze({
@@ -2806,7 +2806,7 @@
       });
     });
     if (!Array.isArray(payload.warnings) || payload.warnings.length > 64) {
-      throw new Error('SyncShow returned invalid song-family review warnings.');
+      throw new Error('libre.show returned invalid song-family review warnings.');
     }
     const warnings = payload.warnings.map(rawWarning => {
       currentServiceSongFamilyExactKeys(
@@ -2838,7 +2838,7 @@
       || payload.confirmations.localCommitRequired !== true
     ) {
       throw new Error(
-        'SyncShow returned unsupported PowerPoint song-family confirmations.'
+        'libre.show returned unsupported PowerPoint song-family confirmations.'
       );
     }
     return Object.freeze({
@@ -3173,7 +3173,7 @@
       || typeof payload.unchanged !== 'boolean'
       || typeof payload.recovered !== 'boolean'
     ) {
-      throw new Error('SyncShow returned an invalid local song-family result.');
+      throw new Error('libre.show returned an invalid local song-family result.');
     }
     const members = payload.members.map((rawMember, index) => {
       currentServiceSongFamilyExactKeys(
@@ -3204,7 +3204,7 @@
         || !/^[a-f0-9]{64}$/u.test(resultingRevision)
       ) {
         throw new Error(
-          'SyncShow returned an invalid local song-family member result.'
+          'libre.show returned an invalid local song-family member result.'
         );
       }
       return Object.freeze({
@@ -3224,7 +3224,7 @@
           && member.language === reviewedMember.language))
     ) {
       throw new Error(
-        'SyncShow returned an inconsistent local song-family result.'
+        'libre.show returned an inconsistent local song-family result.'
       );
     }
     return Object.freeze({
@@ -3412,7 +3412,7 @@
       || anchor?.groupKind !== 'sermon'
       || !isPowerPointCompanionProject(project)
     ) {
-      throw new Error('SyncShow did not return the verified sermon handoff anchor.');
+      throw new Error('libre.show did not return the verified sermon handoff anchor.');
     }
     const linked = resolveSermonSourceForItem(project, anchorItemId);
     if (linked && linked.resource?.kind !== 'sermon') {
@@ -3851,18 +3851,18 @@
 
   function projectCommunitySermonState(rawState) {
     if (!rawState || typeof rawState !== 'object' || Array.isArray(rawState)) {
-      throw new Error('SyncShow did not return a valid Community sermon status.');
+      throw new Error('libre.show did not return a valid Community sermon status.');
     }
     const status = String(rawState.status || '').trim().toLowerCase();
     if (!COMMUNITY_SERMON_STATUSES.has(status)) {
-      throw new Error('SyncShow returned an unknown Community sermon status.');
+      throw new Error('libre.show returned an unknown Community sermon status.');
     }
     const syncVersion = rawState.syncVersion === null || rawState.syncVersion === undefined
       ? null
       : rawState.syncVersion;
     if (syncVersion !== null
       && (!Number.isSafeInteger(syncVersion) || syncVersion < 1)) {
-      throw new Error('SyncShow returned an invalid Community sermon version.');
+      throw new Error('libre.show returned an invalid Community sermon version.');
     }
     const exists = rawState.exists === true;
     if (exists !== (syncVersion !== null)
@@ -3871,13 +3871,13 @@
         ['synced', 'local-changed', 'remote-only', 'conflict', 'needs-review'].includes(status)
         && !exists
       )) {
-      throw new Error('SyncShow returned an inconsistent Community sermon status.');
+      throw new Error('libre.show returned an inconsistent Community sermon status.');
     }
     const localRevision = rawState.localRevision === null || rawState.localRevision === undefined
       ? null
       : String(rawState.localRevision);
     if (localRevision !== null && !localRevision) {
-      throw new Error('SyncShow returned an invalid local sermon revision.');
+      throw new Error('libre.show returned an invalid local sermon revision.');
     }
     const canReadSermonPublications =
       rawState.canReadSermonPublications === true;
@@ -3973,20 +3973,20 @@
       || !COMMUNITY_SERMON_VERIFICATION_FIELDS.every(field =>
         Object.prototype.hasOwnProperty.call(rawVerification, field))
     ) {
-      throw new Error('SyncShow did not return a valid live sermon verification.');
+      throw new Error('libre.show did not return a valid live sermon verification.');
     }
     const status = rawVerification.status;
     const publicId = rawVerification.publicId;
     const publishedAt = rawVerification.publishedAt;
     const publicationVersion = rawVerification.publicationVersion;
     if (!COMMUNITY_SERMON_VERIFICATION_STATUSES.has(status)) {
-      throw new Error('SyncShow returned an unknown live sermon verification status.');
+      throw new Error('libre.show returned an unknown live sermon verification status.');
     }
     if (
       typeof publicId !== 'string'
       || !/^[a-z0-9][a-z0-9._-]{0,95}$/.test(publicId)
     ) {
-      throw new Error('SyncShow returned an invalid public sermon identifier.');
+      throw new Error('libre.show returned an invalid public sermon identifier.');
     }
     if (
       typeof publishedAt !== 'string'
@@ -3994,10 +3994,10 @@
       || !Number.isFinite(Date.parse(publishedAt))
       || new Date(publishedAt).toISOString() !== publishedAt
     ) {
-      throw new Error('SyncShow returned an invalid live sermon publication time.');
+      throw new Error('libre.show returned an invalid live sermon publication time.');
     }
     if (!Number.isSafeInteger(publicationVersion) || publicationVersion < 1) {
-      throw new Error('SyncShow returned an invalid live sermon publication version.');
+      throw new Error('libre.show returned an invalid live sermon publication version.');
     }
     const counts = {};
     for (const field of [
@@ -4008,12 +4008,12 @@
     ]) {
       const value = rawVerification[field];
       if (!Number.isSafeInteger(value) || value < 0 || value > 100_000) {
-        throw new Error('SyncShow returned invalid live sermon verification counts.');
+        throw new Error('libre.show returned invalid live sermon verification counts.');
       }
       counts[field] = value;
     }
     if (counts.primaryReferenceCount < 1) {
-      throw new Error('SyncShow returned invalid live sermon verification counts.');
+      throw new Error('libre.show returned invalid live sermon verification counts.');
     }
     return Object.freeze({
       status,
@@ -4110,18 +4110,18 @@
   ) {
     const text = value === undefined || value === null ? '' : String(value).trim();
     if ((required && !text) || text.length > maximum) {
-      throw new Error(`SyncShow returned an invalid ${field}.`);
+      throw new Error(`libre.show returned an invalid ${field}.`);
     }
     return text;
   }
 
   function projectCommunitySermonConflictTitles(rawTitles, field) {
     if (!rawTitles || typeof rawTitles !== 'object' || Array.isArray(rawTitles)) {
-      throw new Error(`SyncShow returned invalid ${field}.`);
+      throw new Error(`libre.show returned invalid ${field}.`);
     }
     const entries = Object.entries(rawTitles);
     if (entries.length < 1 || entries.length > COMMUNITY_SERMON_CONFLICT_MAX_TITLES) {
-      throw new Error(`SyncShow returned invalid ${field}.`);
+      throw new Error(`libre.show returned invalid ${field}.`);
     }
     return entries.map(([language, value]) => ({
       language: communitySermonConflictText(language, `${field} language`, 35, {
@@ -4136,7 +4136,7 @@
   function projectCommunitySermonConflictLink(rawLink, field) {
     if (rawLink === undefined || rawLink === null) return null;
     if (!rawLink || typeof rawLink !== 'object' || Array.isArray(rawLink)) {
-      throw new Error(`SyncShow returned an invalid ${field} link summary.`);
+      throw new Error(`libre.show returned an invalid ${field} link summary.`);
     }
     const origin = communitySermonConflictText(
       rawLink.origin,
@@ -4148,7 +4148,7 @@
     try {
       parsedOrigin = new URL(origin);
     } catch (_error) {
-      throw new Error(`SyncShow returned an invalid ${field} link origin.`);
+      throw new Error(`libre.show returned an invalid ${field} link origin.`);
     }
     if (
       !['http:', 'https:'].includes(parsedOrigin.protocol)
@@ -4159,7 +4159,7 @@
       || parsedOrigin.username
       || parsedOrigin.password
     ) {
-      throw new Error(`SyncShow returned an invalid ${field} link origin.`);
+      throw new Error(`libre.show returned an invalid ${field} link origin.`);
     }
     const pathDisplay = communitySermonConflictText(
       rawLink.pathDisplay,
@@ -4171,10 +4171,10 @@
       !pathDisplay.startsWith('/')
       || /[?#\u0000-\u001f\u007f]/u.test(pathDisplay)
     ) {
-      throw new Error(`SyncShow returned an invalid ${field} link path.`);
+      throw new Error(`libre.show returned an invalid ${field} link path.`);
     }
     if (typeof rawLink.parametersHidden !== 'boolean') {
-      throw new Error(`SyncShow returned invalid ${field} link parameter details.`);
+      throw new Error(`libre.show returned invalid ${field} link parameter details.`);
     }
     const fingerprint = communitySermonConflictText(
       rawLink.fingerprint,
@@ -4183,7 +4183,7 @@
       { required: true }
     );
     if (!/^[A-F0-9]{4}(?:-[A-F0-9]{4}){2}$/.test(fingerprint)) {
-      throw new Error(`SyncShow returned an invalid ${field} link fingerprint.`);
+      throw new Error(`libre.show returned an invalid ${field} link fingerprint.`);
     }
     return {
       origin,
@@ -4195,7 +4195,7 @@
 
   function projectCommunitySermonConflictMedia(rawMedia, field, count) {
     if (!rawMedia || typeof rawMedia !== 'object' || Array.isArray(rawMedia)) {
-      throw new Error(`SyncShow returned invalid ${field} media details.`);
+      throw new Error(`libre.show returned invalid ${field} media details.`);
     }
     const total = rawMedia.total;
     const shown = rawMedia.shown;
@@ -4213,7 +4213,7 @@
       || !Array.isArray(rawMedia.items)
       || rawMedia.items.length !== shown
     ) {
-      throw new Error(`SyncShow returned invalid ${field} media totals.`);
+      throw new Error(`libre.show returned invalid ${field} media totals.`);
     }
     const setFingerprint = communitySermonConflictText(
       rawMedia.setFingerprint,
@@ -4222,11 +4222,11 @@
       { required: true }
     );
     if (!/^[A-F0-9]{4}(?:-[A-F0-9]{4}){2}$/.test(setFingerprint)) {
-      throw new Error(`SyncShow returned an invalid ${field} media-set fingerprint.`);
+      throw new Error(`libre.show returned an invalid ${field} media-set fingerprint.`);
     }
     const items = rawMedia.items.map((media, index) => {
       if (!media || typeof media !== 'object' || Array.isArray(media)) {
-        throw new Error(`SyncShow returned invalid ${field} media ${index + 1}.`);
+        throw new Error(`libre.show returned invalid ${field} media ${index + 1}.`);
       }
       const kind = communitySermonConflictText(
         media.kind,
@@ -4242,7 +4242,7 @@
       );
       if (!['audio', 'video', 'transcript', 'document'].includes(kind)
         || !['pending', 'processing', 'ready', 'failed'].includes(status)) {
-        throw new Error(`SyncShow returned invalid ${field} media state.`);
+        throw new Error(`libre.show returned invalid ${field} media state.`);
       }
       return {
         kind,
@@ -4277,7 +4277,7 @@
     if (rawBody === undefined) return [];
     if (!Array.isArray(rawBody)
       || rawBody.length > COMMUNITY_SERMON_CONFLICT_MAX_BODY) {
-      throw new Error(`SyncShow returned an invalid ${field} sermon body.`);
+      throw new Error(`libre.show returned an invalid ${field} sermon body.`);
     }
     let totalBytes = 0;
     return rawBody.map((entry, index) => {
@@ -4289,7 +4289,7 @@
         'metadataFingerprint'
       ], `${field} sermon body entry ${index + 1}`);
       if (entry.position !== index + 1) {
-        throw new Error(`SyncShow returned an invalid ${field} sermon body order.`);
+        throw new Error(`libre.show returned an invalid ${field} sermon body order.`);
       }
       const kind = communitySermonConflictText(
         entry.kind,
@@ -4305,7 +4305,7 @@
       );
       if (!['manuscript', 'slide-notes', 'transcript', 'other'].includes(kind)
         || !SERMON_BODY_LANGUAGE_PATTERN.test(language)) {
-        throw new Error(`SyncShow returned an invalid ${field} sermon body entry.`);
+        throw new Error(`libre.show returned an invalid ${field} sermon body entry.`);
       }
       const text = canonicalSermonBodyText(
         entry.text,
@@ -4319,12 +4319,12 @@
       );
       if (!/^[A-F0-9]{4}(?:-[A-F0-9]{4}){2}$/.test(metadataFingerprint)) {
         throw new Error(
-          `SyncShow returned an invalid ${field} sermon body metadata fingerprint.`
+          `libre.show returned an invalid ${field} sermon body metadata fingerprint.`
         );
       }
       totalBytes += sermonBodyUtf8Bytes(text);
       if (totalBytes > MAX_SERMON_BODY_BYTES) {
-        throw new Error(`SyncShow returned an oversized ${field} sermon body.`);
+        throw new Error(`libre.show returned an oversized ${field} sermon body.`);
       }
       return {
         position: entry.position,
@@ -4338,7 +4338,7 @@
 
   function projectCommunitySermonConflictCopy(rawCopy, field) {
     if (!rawCopy || typeof rawCopy !== 'object' || Array.isArray(rawCopy)) {
-      throw new Error(`SyncShow returned an invalid ${field} sermon record.`);
+      throw new Error(`libre.show returned an invalid ${field} sermon record.`);
     }
     const revision = communitySermonConflictText(
       rawCopy.revision,
@@ -4347,7 +4347,7 @@
       { required: true }
     );
     if (!/^[a-f0-9]{64}$/.test(revision)) {
-      throw new Error(`SyncShow returned an invalid ${field} sermon revision.`);
+      throw new Error(`libre.show returned an invalid ${field} sermon revision.`);
     }
     const defaultLanguage = communitySermonConflictText(
       rawCopy.defaultLanguage,
@@ -4368,7 +4368,7 @@
     if (!rawCopy.speaker
       || typeof rawCopy.speaker !== 'object'
       || Array.isArray(rawCopy.speaker)) {
-      throw new Error(`SyncShow returned an invalid ${field} sermon speaker.`);
+      throw new Error(`libre.show returned an invalid ${field} sermon speaker.`);
     }
     const serviceDate = communitySermonConflictText(
       rawCopy.serviceDate,
@@ -4377,7 +4377,7 @@
       { required: true }
     );
     if (!/^\d{4}-\d{2}-\d{2}$/.test(serviceDate)) {
-      throw new Error(`SyncShow returned an invalid ${field} service date.`);
+      throw new Error(`libre.show returned an invalid ${field} service date.`);
     }
 
     let series = null;
@@ -4385,7 +4385,7 @@
       if (!rawCopy.series
         || typeof rawCopy.series !== 'object'
         || Array.isArray(rawCopy.series)) {
-        throw new Error(`SyncShow returned an invalid ${field} sermon series.`);
+        throw new Error(`libre.show returned an invalid ${field} sermon series.`);
       }
       series = {
         titles: projectCommunitySermonConflictTitles(
@@ -4397,11 +4397,11 @@
 
     if (!Array.isArray(rawCopy.outline)
       || rawCopy.outline.length > COMMUNITY_SERMON_CONFLICT_MAX_OUTLINE) {
-      throw new Error(`SyncShow returned an invalid ${field} sermon outline.`);
+      throw new Error(`libre.show returned an invalid ${field} sermon outline.`);
     }
     const outline = rawCopy.outline.map((section, index) => {
       if (!section || typeof section !== 'object' || Array.isArray(section)) {
-        throw new Error(`SyncShow returned an invalid ${field} outline section.`);
+        throw new Error(`libre.show returned an invalid ${field} outline section.`);
       }
       return {
         position: index + 1,
@@ -4420,15 +4420,15 @@
 
     if (!Array.isArray(rawCopy.references)
       || rawCopy.references.length > COMMUNITY_SERMON_CONFLICT_MAX_REFERENCES) {
-      throw new Error(`SyncShow returned invalid ${field} sermon references.`);
+      throw new Error(`libre.show returned invalid ${field} sermon references.`);
     }
     const references = rawCopy.references.map(reference => {
       if (!reference || typeof reference !== 'object' || Array.isArray(reference)) {
-        throw new Error(`SyncShow returned an invalid ${field} sermon reference.`);
+        throw new Error(`libre.show returned an invalid ${field} sermon reference.`);
       }
       const label = canonicalSermonReferenceLabel(reference);
       if (!label || label.length > 120) {
-        throw new Error(`SyncShow returned an invalid ${field} Scripture reference.`);
+        throw new Error(`libre.show returned an invalid ${field} Scripture reference.`);
       }
       return {
         label,
@@ -4455,7 +4455,7 @@
     if (!rawCopy.publication
       || typeof rawCopy.publication !== 'object'
       || Array.isArray(rawCopy.publication)) {
-      throw new Error(`SyncShow returned invalid ${field} publication details.`);
+      throw new Error(`libre.show returned invalid ${field} publication details.`);
     }
     const publication = {
       status: communitySermonConflictText(
@@ -4482,12 +4482,12 @@
     };
     if (publication.publishedAt
       && !Number.isFinite(Date.parse(publication.publishedAt))) {
-      throw new Error(`SyncShow returned an invalid ${field} publication time.`);
+      throw new Error(`libre.show returned an invalid ${field} publication time.`);
     }
 
     const count = (value, name) => {
       if (!Number.isSafeInteger(value) || value < 0 || value > 100_000) {
-        throw new Error(`SyncShow returned an invalid ${field} ${name}.`);
+        throw new Error(`libre.show returned an invalid ${field} ${name}.`);
       }
       return value;
     };
@@ -4525,7 +4525,7 @@
     if (!rawConflict
       || typeof rawConflict !== 'object'
       || Array.isArray(rawConflict)) {
-      throw new Error('SyncShow did not return a valid saved sermon conflict.');
+      throw new Error('libre.show did not return a valid saved sermon conflict.');
     }
     const syncId = communitySermonConflictText(
       rawConflict.syncId,
@@ -4534,11 +4534,11 @@
       { required: true }
     );
     if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(syncId)) {
-      throw new Error('SyncShow returned an invalid sermon conflict identity.');
+      throw new Error('libre.show returned an invalid sermon conflict identity.');
     }
     const expectedSyncVersion = rawConflict.expectedSyncVersion;
     if (!Number.isSafeInteger(expectedSyncVersion) || expectedSyncVersion < 1) {
-      throw new Error('SyncShow returned an invalid sermon conflict version.');
+      throw new Error('libre.show returned an invalid sermon conflict version.');
     }
     const expectedLocalRevision = communitySermonConflictText(
       rawConflict.expectedLocalRevision,
@@ -4547,7 +4547,7 @@
       { required: true }
     );
     if (!/^[a-f0-9]{64}$/.test(expectedLocalRevision)) {
-      throw new Error('SyncShow returned an invalid local sermon conflict revision.');
+      throw new Error('libre.show returned an invalid local sermon conflict revision.');
     }
     const local = projectCommunitySermonConflictCopy(rawConflict.local, 'local');
     const community = projectCommunitySermonConflictCopy(
@@ -5277,7 +5277,7 @@
     );
     if (!/^[A-Za-z0-9_-]{32}$/u.test(String(rawPayload.proposalToken || ''))
       || canonicalSermonBodyProjectionProposalExpired(rawPayload)) {
-      throw new Error('SyncShow returned an expired or invalid sermon-text review.');
+      throw new Error('libre.show returned an expired or invalid sermon-text review.');
     }
     const proposal = rawPayload.proposal;
     sermonCueExactKeys(
@@ -5314,14 +5314,14 @@
       || proposal.candidateCount < 1
       || proposal.candidateCount > 1024
       || !/^[a-f0-9]{64}$/u.test(String(proposal.id || ''))) {
-      throw new Error('SyncShow returned sermon text for a different service context.');
+      throw new Error('libre.show returned sermon text for a different service context.');
     }
     const entries = proposal.bodyEntries.map(entry => {
       if (!SERMON_BODY_ID_PATTERN.test(String(entry?.id || ''))
         || !Array.isArray(entry.paragraphs)
         || entry.paragraphs.length < 1
         || entry.paragraphs.length > 256) {
-        throw new Error('SyncShow returned an invalid canonical body entry.');
+        throw new Error('libre.show returned an invalid canonical body entry.');
       }
       return {
         ...entry,
@@ -5332,7 +5332,7 @@
             || typeof paragraph.text !== 'string'
             || paragraph.text.length < 1
             || paragraph.text.length > 20_000) {
-            throw new Error('SyncShow returned an invalid canonical paragraph.');
+            throw new Error('libre.show returned an invalid canonical paragraph.');
           }
           return { ...paragraph };
         })
@@ -5344,7 +5344,7 @@
       || !['body-entry', 'hidden'].includes(mapping.mode)
       || (mapping.mode === 'body-entry' && !entriesById.has(mapping.bodyEntryId))
       || (mapping.mode === 'hidden' && mapping.bodyEntryId !== null))) {
-      throw new Error('SyncShow returned unsupported canonical output mappings.');
+      throw new Error('libre.show returned unsupported canonical output mappings.');
     }
     return {
       proposalToken: rawPayload.proposalToken,
@@ -5445,14 +5445,14 @@
 
   function sermonCueExactKeys(value, keys, field, optionalKeys = []) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
-      throw new Error(`SyncShow returned an invalid ${field}.`);
+      throw new Error(`libre.show returned an invalid ${field}.`);
     }
     const required = new Set(keys);
     const allowed = new Set([...keys, ...optionalKeys]);
     const actual = Object.keys(value);
     if (keys.some(key => !Object.prototype.hasOwnProperty.call(value, key))
       || actual.some(key => !allowed.has(key))) {
-      throw new Error(`SyncShow returned unsupported ${field} details.`);
+      throw new Error(`libre.show returned unsupported ${field} details.`);
     }
   }
 
@@ -5472,7 +5472,7 @@
     };
     if (!/^[A-Za-z0-9_-]{32}$/u.test(proposalToken)
       || !canonicalTimestamp(expiresAt)) {
-      throw new Error('SyncShow returned an invalid sermon-slide review token.');
+      throw new Error('libre.show returned an invalid sermon-slide review token.');
     }
 
     const raw = rawPayload.proposal;
@@ -5493,20 +5493,20 @@
     if (raw.schemaVersion !== 3
       || raw.kind !== 'syncshow-sermon-cue-reconciliation-proposal'
       || !canonicalTimestamp(raw.createdAt)) {
-      throw new Error('SyncShow returned an unsupported sermon-slide reconciliation.');
+      throw new Error('libre.show returned an unsupported sermon-slide reconciliation.');
     }
 
     const identifier = (value, field) => {
       const text = String(value || '');
       if (!SERMON_BODY_ID_PATTERN.test(text)) {
-        throw new Error(`SyncShow returned an invalid ${field}.`);
+        throw new Error(`libre.show returned an invalid ${field}.`);
       }
       return text;
     };
     const revision = (value, field) => {
       const text = String(value || '');
       if (!/^[a-f0-9]{64}$/u.test(text)) {
-        throw new Error(`SyncShow returned an invalid ${field}.`);
+        throw new Error(`libre.show returned an invalid ${field}.`);
       }
       return text;
     };
@@ -5517,7 +5517,7 @@
         || value.length > maximum
         || (!allowEmpty && value.length < 1)
         || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(value)) {
-        throw new Error(`SyncShow returned invalid ${field}.`);
+        throw new Error(`libre.show returned invalid ${field}.`);
       }
       return value;
     };
@@ -5525,12 +5525,12 @@
       if (!Array.isArray(value)
         || value.length > maximum
         || (!allowEmpty && value.length < 1)) {
-        throw new Error(`SyncShow returned an invalid ${field}.`);
+        throw new Error(`libre.show returned an invalid ${field}.`);
       }
       const result = value.map((entry, index) =>
         identifier(entry, `${field} ${index + 1}`));
       if (new Set(result).size !== result.length) {
-        throw new Error(`SyncShow returned duplicate ${field}.`);
+        throw new Error(`libre.show returned duplicate ${field}.`);
       }
       return result;
     };
@@ -5574,7 +5574,7 @@
     if (!Number.isSafeInteger(project.revision)
       || project.revision < 0
       || !canonicalTimestamp(project.updatedAt)) {
-      throw new Error('SyncShow returned invalid sermon-slide project details.');
+      throw new Error('libre.show returned invalid sermon-slide project details.');
     }
     const anchorItemId = identifier(
       raw.anchor.itemId,
@@ -5583,7 +5583,7 @@
     if (!['sermon', 'section', 'point', 'subpoint'].includes(
       raw.anchor.groupKind
     )) {
-      throw new Error('SyncShow returned an invalid sermon-slide anchor kind.');
+      throw new Error('libre.show returned an invalid sermon-slide anchor kind.');
     }
     const directSectionId = nullableIdentifier(
       raw.anchor.directSectionId,
@@ -5603,7 +5603,7 @@
         || sectionOwnerId !== anchorItemId
       ))) {
       throw new Error(
-        'SyncShow returned inconsistent sermon-slide anchor section details.'
+        'libre.show returned inconsistent sermon-slide anchor section details.'
       );
     }
     const anchor = {
@@ -5656,7 +5656,7 @@
       || (Array.isArray(expected.childIds)
         && !sameList(anchor.childIds, expected.childIds))) {
       throw new Error(
-        'SyncShow returned sermon slides for a different exact service or sermon.'
+        'libre.show returned sermon slides for a different exact service or sermon.'
       );
     }
 
@@ -5672,7 +5672,7 @@
       32
     );
     if (unmappedChannelIds.some(channelId => channelIds.includes(channelId))) {
-      throw new Error('SyncShow returned overlapping mapped and unmapped outputs.');
+      throw new Error('libre.show returned overlapping mapped and unmapped outputs.');
     }
     if (Array.isArray(expected.channelIds)) {
       const orderedMapped = expected.channelIds.filter(channelId =>
@@ -5681,7 +5681,7 @@
         !channelIds.includes(channelId));
       if (!sameList(channelIds, orderedMapped)
         || !sameList(unmappedChannelIds, orderedUnmapped)) {
-        throw new Error('SyncShow returned sermon slides for different outputs.');
+        throw new Error('libre.show returned sermon slides for different outputs.');
       }
     }
 
@@ -5727,7 +5727,7 @@
         || pool.source.kind !== 'slide-notes'
         || pool.source.mediaType
           !== 'application/vnd.openxmlformats-officedocument.presentationml.presentation') {
-        throw new Error('SyncShow returned inconsistent sermon-slide source options.');
+        throw new Error('libre.show returned inconsistent sermon-slide source options.');
       }
       const fileName = boundedText(
         pool.source.fileName,
@@ -5736,30 +5736,30 @@
       );
       if (/[\\/]/u.test(fileName)) {
         throw new Error(
-          'SyncShow returned a local path instead of a sermon-slide source file name.'
+          'libre.show returned a local path instead of a sermon-slide source file name.'
         );
       }
       if (!Array.isArray(pool.source.languages)
         || pool.source.languages.length < 1
         || pool.source.languages.length > 8) {
-        throw new Error('SyncShow returned invalid sermon-slide source languages.');
+        throw new Error('libre.show returned invalid sermon-slide source languages.');
       }
       const languages = pool.source.languages.map((language, index) => {
         const normalized = String(language || '');
         if (!SERMON_BODY_LANGUAGE_PATTERN.test(normalized)) {
           throw new Error(
-            `SyncShow returned an invalid sermon-slide source language ${index + 1}.`
+            `libre.show returned an invalid sermon-slide source language ${index + 1}.`
           );
         }
         return normalized;
       });
       if (new Set(languages).size !== languages.length) {
-        throw new Error('SyncShow returned duplicate sermon-slide source languages.');
+        throw new Error('libre.show returned duplicate sermon-slide source languages.');
       }
       if (!Array.isArray(pool.units)
         || pool.units.length < 1
         || pool.units.length > 256) {
-        throw new Error('SyncShow returned an unsafe number of sermon-slide units.');
+        throw new Error('libre.show returned an unsafe number of sermon-slide units.');
       }
       const seenUnitIds = new Set();
       const units = pool.units.map((unit, index) => {
@@ -5777,7 +5777,7 @@
           || !Number.isSafeInteger(unit.ordinal)
           || unit.ordinal < 1
           || unit.ordinal > 256) {
-          throw new Error('SyncShow returned invalid sermon-slide unit ordering.');
+          throw new Error('libre.show returned invalid sermon-slide unit ordering.');
         }
         seenUnitIds.add(unitId);
         const text = boundedText(
@@ -5788,11 +5788,11 @@
         );
         totalTextBytes += sermonBodyUtf8Bytes(text);
         if (totalTextBytes > 2 * 1024 * 1024) {
-          throw new Error('SyncShow returned too much sermon-slide source text.');
+          throw new Error('libre.show returned too much sermon-slide source text.');
         }
         if (unit.spans !== undefined
           && (!Array.isArray(unit.spans) || unit.spans.length > 256)) {
-          throw new Error('SyncShow returned invalid sermon-slide text spans.');
+          throw new Error('libre.show returned invalid sermon-slide text spans.');
         }
         let previousSpanEnd = 0;
         const spans = (unit.spans || []).map((span, spanIndex) => {
@@ -5814,7 +5814,7 @@
             || (span.weight !== undefined
               && !['400', '700'].includes(span.weight))) {
             throw new Error(
-              'SyncShow returned invalid trusted sermon-slide text spans.'
+              'libre.show returned invalid trusted sermon-slide text spans.'
             );
           }
           previousSpanEnd = span.end;
@@ -5858,7 +5858,7 @@
         || window.endUnitId !== units[units.length - 1].unitId
         || window.startOrdinal !== units[0].ordinal
         || window.endOrdinal !== units[units.length - 1].ordinal) {
-        throw new Error('SyncShow returned an inconsistent sermon-slide window.');
+        throw new Error('libre.show returned an inconsistent sermon-slide window.');
       }
       const channelLanguage = boundedText(
         pool.channelLanguage,
@@ -5866,7 +5866,7 @@
         35
       );
       if (!SERMON_BODY_LANGUAGE_PATTERN.test(channelLanguage)) {
-        throw new Error('SyncShow returned an invalid sermon-slide output language.');
+        throw new Error('libre.show returned an invalid sermon-slide output language.');
       }
       sourceOptionsByChannel[channelId] = {
         channelId,
@@ -5904,13 +5904,13 @@
       if (!Number.isSafeInteger(pool.extractor.version)
         || pool.extractor.version < 1
         || pool.extractor.version > 1_000_000) {
-        throw new Error('SyncShow returned an invalid sermon-slide extractor.');
+        throw new Error('libre.show returned an invalid sermon-slide extractor.');
       }
     }
 
     if (!Array.isArray(raw.existingTargets)
       || raw.existingTargets.length > 256) {
-      throw new Error('SyncShow returned too many existing sermon-slide targets.');
+      throw new Error('libre.show returned too many existing sermon-slide targets.');
     }
     const projectChannelIds = [...channelIds, ...unmappedChannelIds];
     const seenTargetIds = new Set();
@@ -5938,7 +5938,7 @@
         || target.position <= previousTargetPosition
         || anchor.childIds[target.position] !== itemId
         || seenTargetIds.has(itemId)) {
-        throw new Error('SyncShow returned inconsistent existing sermon-slide targets.');
+        throw new Error('libre.show returned inconsistent existing sermon-slide targets.');
       }
       seenTargetIds.add(itemId);
       previousTargetPosition = target.position;
@@ -5951,7 +5951,7 @@
       if (targetChannels.length < 1
         || targetChannels.some(channelId =>
           !projectChannelIds.includes(channelId))) {
-        throw new Error('SyncShow returned invalid existing sermon-slide output text.');
+        throw new Error('libre.show returned invalid existing sermon-slide output text.');
       }
       const textByChannel = {};
       for (const channelId of targetChannels) {
@@ -5962,7 +5962,7 @@
         );
         existingTextBytes += sermonBodyUtf8Bytes(text);
         if (existingTextBytes > 2 * 1024 * 1024) {
-          throw new Error('SyncShow returned too much sermon-slide review text.');
+          throw new Error('libre.show returned too much sermon-slide review text.');
         }
         textByChannel[channelId] = text;
       }
@@ -5991,7 +5991,7 @@
         ))
       ) {
         throw new Error(
-          'SyncShow returned inconsistent existing sermon-slide section details.'
+          'libre.show returned inconsistent existing sermon-slide section details.'
         );
       }
       return {
@@ -6022,7 +6022,7 @@
     if (!Array.isArray(raw.rows)
       || raw.rows.length !== expectedRowCount
       || raw.rows.length > 256) {
-      throw new Error('SyncShow returned an incomplete sermon-slide row set.');
+      throw new Error('libre.show returned an incomplete sermon-slide row set.');
     }
     const seenRows = new Set();
     const seenUnitsByChannel = Object.fromEntries(
@@ -6053,7 +6053,7 @@
         || row.relativePosition.slot !== index + 1
         || row.relativePosition.slotCount !== raw.rows.length
         || row.suggested !== true) {
-        throw new Error('SyncShow returned invalid sermon-slide row ordering.');
+        throw new Error('libre.show returned invalid sermon-slide row ordering.');
       }
       seenRows.add(rowId);
       const suggestionsByChannel = {};
@@ -6078,7 +6078,7 @@
           || suggestion.label !== unit.label
           || suggestion.text !== unit.text
           || seenUnitsByChannel[channelId].has(unit.unitId)) {
-          throw new Error('SyncShow returned a changed sermon-slide suggestion.');
+          throw new Error('libre.show returned a changed sermon-slide suggestion.');
         }
         seenUnitsByChannel[channelId].add(unit.unitId);
         suggestionsByChannel[channelId] = {
@@ -6094,7 +6094,7 @@
         channelIds.length
       );
       if (!sameList(unmatchedChannelIds, expectedUnmatched)) {
-        throw new Error('SyncShow returned inconsistent unmatched sermon-slide outputs.');
+        throw new Error('libre.show returned inconsistent unmatched sermon-slide outputs.');
       }
       return {
         id: rowId,
@@ -6111,7 +6111,7 @@
     if (channelIds.some(channelId =>
       seenUnitsByChannel[channelId].size
         !== sourceOptionsByChannel[channelId].units.length)) {
-      throw new Error('SyncShow omitted a sermon-slide source unit.');
+      throw new Error('libre.show omitted a sermon-slide source unit.');
     }
 
     return {
@@ -6156,18 +6156,18 @@
 
   function exactSermonBodyKeys(value, expectedKeys, field) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
-      throw new Error(`SyncShow returned an invalid ${field}.`);
+      throw new Error(`libre.show returned an invalid ${field}.`);
     }
     const expected = new Set(expectedKeys);
     const actual = Object.keys(value);
     if (actual.length !== expected.size || actual.some(key => !expected.has(key))) {
-      throw new Error(`SyncShow returned unsupported ${field} details.`);
+      throw new Error(`libre.show returned unsupported ${field} details.`);
     }
   }
 
   function canonicalSermonBodyText(value, field = 'sermon body text') {
     if (typeof value !== 'string') {
-      throw new Error(`SyncShow returned invalid ${field}.`);
+      throw new Error(`libre.show returned invalid ${field}.`);
     }
     const normalized = value.replace(/\r\n?/gu, '\n').normalize('NFC');
     if (
@@ -6177,7 +6177,7 @@
       || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/u.test(normalized)
       || sermonBodyUtf8Bytes(normalized) > MAX_SERMON_BODY_ENTRY_BYTES
     ) {
-      throw new Error(`SyncShow returned invalid ${field}.`);
+      throw new Error(`libre.show returned invalid ${field}.`);
     }
     return normalized;
   }
@@ -6223,12 +6223,12 @@
       && new Date(expiresAt).toISOString() === expiresAt
     );
     if (!/^[A-Za-z0-9_-]{32}$/u.test(proposalToken) || !canonicalExpiry) {
-      throw new Error('SyncShow returned an invalid sermon-text review token.');
+      throw new Error('libre.show returned an invalid sermon-text review token.');
     }
 
     const metadataText = (value, field, maximum, pattern = null) => {
       if (typeof value !== 'string') {
-        throw new Error(`SyncShow returned invalid ${field}.`);
+        throw new Error(`libre.show returned invalid ${field}.`);
       }
       const text = value.trim();
       if (
@@ -6237,7 +6237,7 @@
         || /[\u0000-\u001f\u007f]/u.test(text)
         || (pattern && !pattern.test(text))
       ) {
-        throw new Error(`SyncShow returned invalid ${field}.`);
+        throw new Error(`libre.show returned invalid ${field}.`);
       }
       return text;
     };
@@ -6263,7 +6263,7 @@
       (expectedIdentity.sermonId && sermonId !== expectedIdentity.sermonId)
       || (expectedIdentity.sourceId && sourceId !== expectedIdentity.sourceId)
     ) {
-      throw new Error('SyncShow returned sermon text for a different exact source.');
+      throw new Error('libre.show returned sermon text for a different exact source.');
     }
 
     const title = metadataText(rawProposal.sermon.title, 'sermon title', 500);
@@ -6285,7 +6285,7 @@
     );
     if (!['draft', 'ready', 'published'].includes(publicationStatus)
       || !['private', 'members', 'unlisted', 'public'].includes(visibility)) {
-      throw new Error('SyncShow returned invalid sermon publication details.');
+      throw new Error('libre.show returned invalid sermon publication details.');
     }
 
     const fileName = metadataText(
@@ -6294,7 +6294,7 @@
       500
     );
     if (/[\\/]/u.test(fileName)) {
-      throw new Error('SyncShow returned a local path instead of a source file name.');
+      throw new Error('libre.show returned a local path instead of a source file name.');
     }
     const sourceKind = metadataText(
       rawProposal.source.kind,
@@ -6307,7 +6307,7 @@
     if (!Array.isArray(rawProposal.source.languages)
       || rawProposal.source.languages.length < 1
       || rawProposal.source.languages.length > 8) {
-      throw new Error('SyncShow returned invalid sermon source languages.');
+      throw new Error('libre.show returned invalid sermon source languages.');
     }
     const languages = rawProposal.source.languages.map((value, index) =>
       metadataText(
@@ -6317,7 +6317,7 @@
         SERMON_BODY_LANGUAGE_PATTERN
       ));
     if (new Set(languages).size !== languages.length) {
-      throw new Error('SyncShow returned repeated sermon source languages.');
+      throw new Error('libre.show returned repeated sermon source languages.');
     }
 
     const entryKind = metadataText(
@@ -6336,7 +6336,7 @@
       entryKind !== sourceKind
       || entryLanguage !== expectedLanguage
     ) {
-      throw new Error('SyncShow returned sermon text with inconsistent source details.');
+      throw new Error('libre.show returned sermon text with inconsistent source details.');
     }
     const text = canonicalSermonBodyText(
       rawProposal.entry.text,
@@ -6348,7 +6348,7 @@
       || rawProposal.bodyEntryCount > MAX_SERMON_BODY_ENTRIES
       || typeof rawProposal.replacesExisting !== 'boolean'
     ) {
-      throw new Error('SyncShow returned invalid sermon body-entry totals.');
+      throw new Error('libre.show returned invalid sermon body-entry totals.');
     }
     return {
       proposalToken,
@@ -6490,7 +6490,7 @@
       )
     ) {
       throw new Error(
-        'SyncShow returned invalid saved extraction-review evidence.'
+        'libre.show returned invalid saved extraction-review evidence.'
       );
     }
     return {
@@ -6625,13 +6625,13 @@
 
   function normalizeSermonReferenceReviewProposal(rawProposal) {
     if (!rawProposal || typeof rawProposal !== 'object' || Array.isArray(rawProposal)) {
-      throw new Error('SyncShow returned an invalid Scripture-reference review.');
+      throw new Error('libre.show returned an invalid Scripture-reference review.');
     }
     const proposalToken = String(rawProposal.proposalToken || '').trim();
     const expiresAt = String(rawProposal.expiresAt || '').trim();
     if (!/^[A-Za-z0-9_-]{32}$/u.test(proposalToken)
       || !Number.isFinite(Date.parse(expiresAt))) {
-      throw new Error('SyncShow returned an invalid Scripture-reference review token.');
+      throw new Error('libre.show returned an invalid Scripture-reference review token.');
     }
     const sermonId = String(rawProposal.sermon?.id || '').trim();
     const title = String(rawProposal.sermon?.title || '').trim();
@@ -6642,12 +6642,12 @@
       || title.length > 500
       || !/^[a-f0-9]{64}$/u.test(baseRevisionId)
       || !/^[a-f0-9]{64}$/u.test(nextRevisionId)) {
-      throw new Error('SyncShow returned an invalid reviewed sermon identity.');
+      throw new Error('libre.show returned an invalid reviewed sermon identity.');
     }
     if (!Array.isArray(rawProposal.references)
       || rawProposal.references.length < 1
       || rawProposal.references.length > MAX_SERMON_REFERENCES) {
-      throw new Error('SyncShow returned an invalid reviewed reference list.');
+      throw new Error('libre.show returned an invalid reviewed reference list.');
     }
     const normalizeReferenceSummary = (raw, label) => {
       const id = String(raw?.id || '').trim();
@@ -6672,7 +6672,7 @@
         || !Number.isSafeInteger(position)
         || position < 0
         || position >= MAX_SERMON_REFERENCES) {
-        throw new Error(`SyncShow returned an invalid ${label}.`);
+        throw new Error(`libre.show returned an invalid ${label}.`);
       }
       return {
         id,
@@ -6695,7 +6695,7 @@
         || summary.position !== index
         || typeof raw?.protectedByReading !== 'boolean') {
         throw new Error(
-          `SyncShow returned an invalid reviewed Scripture reference ${index + 1}.`
+          `libre.show returned an invalid reviewed Scripture reference ${index + 1}.`
         );
       }
       seen.add(summary.id);
@@ -6707,7 +6707,7 @@
         );
         if (previous.id !== summary.id) {
           throw new Error(
-            `SyncShow returned an invalid previous Scripture reference ${index + 1}.`
+            `libre.show returned an invalid previous Scripture reference ${index + 1}.`
           );
         }
       }
@@ -6722,7 +6722,7 @@
           || translation.length > 20
           || text.length > 12000
           || typeof raw.preview?.truncated !== 'boolean') {
-          throw new Error('SyncShow returned an invalid canonical passage preview.');
+          throw new Error('libre.show returned an invalid canonical passage preview.');
         }
         preview = {
           reference,
@@ -6740,7 +6740,7 @@
     });
     if (!Array.isArray(rawProposal.removedReferences)
       || rawProposal.removedReferences.length > MAX_SERMON_REFERENCES) {
-      throw new Error('SyncShow returned an invalid removed reference list.');
+      throw new Error('libre.show returned an invalid removed reference list.');
     }
     const removedSeen = new Set();
     const removedReferences = rawProposal.removedReferences.map((raw, index) => {
@@ -6750,7 +6750,7 @@
       );
       if (removedSeen.has(summary.id) || seen.has(summary.id)) {
         throw new Error(
-          `SyncShow returned an invalid removed Scripture reference ${index + 1}.`
+          `libre.show returned an invalid removed Scripture reference ${index + 1}.`
         );
       }
       removedSeen.add(summary.id);
@@ -6765,16 +6765,16 @@
     if (!['draft', 'ready', 'published', 'archived'].includes(publication.before)
       || !['draft', 'ready', 'published', 'archived'].includes(publication.after)
       || !['private', 'members', 'unlisted', 'public'].includes(publication.visibility)) {
-      throw new Error('SyncShow returned invalid reviewed publication details.');
+      throw new Error('libre.show returned invalid reviewed publication details.');
     }
     const normalizeChangeIds = (value, label) => {
       if (!Array.isArray(value) || value.length > MAX_SERMON_REFERENCES) {
-        throw new Error(`SyncShow returned invalid ${label}.`);
+        throw new Error(`libre.show returned invalid ${label}.`);
       }
       const ids = value.map(candidate => String(candidate || '').trim());
       if (new Set(ids).size !== ids.length
         || ids.some(id => !SERMON_BODY_ID_PATTERN.test(id))) {
-        throw new Error(`SyncShow returned invalid ${label}.`);
+        throw new Error(`libre.show returned invalid ${label}.`);
       }
       return ids;
     };
@@ -6845,7 +6845,7 @@
       || beforePositions.some((position, index) => position !== index)
     ) {
       throw new Error(
-        'SyncShow returned a Scripture-reference review with an incomplete change summary.'
+        'libre.show returned a Scripture-reference review with an incomplete change summary.'
       );
     }
     return {
@@ -9162,7 +9162,7 @@
         const page = collectionItems(payload, ['items', 'relationships'])
           .map(normalizeSermonServiceRelationship);
         if (page.some(relationship => relationship.sermonId !== context.sermonId)) {
-          throw new Error('SyncShow returned a saved service for a different sermon.');
+          throw new Error('libre.show returned a saved service for a different sermon.');
         }
         const merged = append
           ? [...state.sermonServiceRelationships, ...page]
@@ -9403,7 +9403,7 @@
           payload?.sermonState || payload
         );
         if (sermonState.syncId && sermonState.syncId !== context.sermonId) {
-          throw new Error('SyncShow returned Community status for a different sermon.');
+          throw new Error('libre.show returned Community status for a different sermon.');
         }
         const verificationPublicationKey =
           communitySermonPublicationVerificationKey(sermonState);
@@ -9507,9 +9507,9 @@
         elements.sermonCommunity.dataset.kind = 'unsupported';
         elements.sermonCommunityBadge.textContent = 'Not included';
         elements.sermonCommunityStatus.textContent =
-          'This SyncShow build does not include Community sermon sharing. The linked local sermon remains usable.';
+          'This libre.show build does not include Community sermon sharing. The linked local sermon remains usable.';
         elements.sermonCommunityPublicationStatus.textContent =
-          'Public sermon: Publication status is not included in this SyncShow build.';
+          'Public sermon: Publication status is not included in this libre.show build.';
         return;
       }
       elements.btnRefreshCommunitySermonPublication.hidden = false;
@@ -9621,7 +9621,7 @@
         elements.sermonCommunity.dataset.kind = 'unsupported';
         elements.sermonCommunityBadge.textContent = 'Review unavailable';
         elements.sermonCommunityStatus.textContent =
-          'This SyncShow build cannot review the preserved sermon conflict. Update SyncShow before choosing either copy.';
+          'This libre.show build cannot review the preserved sermon conflict. Update libre.show before choosing either copy.';
         return;
       }
       elements.btnPushCommunitySermon.hidden =
@@ -9868,7 +9868,7 @@
           || payload.opened !== true
         ) {
           throw new Error(
-            'SyncShow did not confirm that the Community manager was opened.'
+            'libre.show did not confirm that the Community manager was opened.'
           );
         }
         onStatus(
@@ -9964,7 +9964,7 @@
           || Object.keys(payload).length !== 1
           || !Object.prototype.hasOwnProperty.call(payload, 'verification')
         ) {
-          throw new Error('SyncShow did not return a valid live sermon verification.');
+          throw new Error('libre.show did not return a valid live sermon verification.');
         }
         const verification =
           projectCommunitySermonPublicationVerification(payload.verification);
@@ -10055,7 +10055,7 @@
         if (payload?.sermonState) {
           projected = projectCommunitySermonState(payload.sermonState);
           if (projected.syncId && projected.syncId !== context.sermonId) {
-            throw new Error('SyncShow returned Community status for a different sermon.');
+            throw new Error('libre.show returned Community status for a different sermon.');
           }
           state.sermonCommunityState = projected;
         }
@@ -10540,7 +10540,7 @@
         }
         if ((resolution.syncId && resolution.syncId !== context.sermonId)
           || (resolution.strategy && resolution.strategy !== strategy)) {
-          throw new Error('SyncShow returned a result for a different sermon choice.');
+          throw new Error('libre.show returned a result for a different sermon choice.');
         }
 
         resolvedSuccessfully = true;
@@ -11288,8 +11288,8 @@
           ? 'Choose the same recording to restore it unchanged, or choose a different recording to replace this editable record and clear its old reviewed recording URL.'
         : postServiceEditable
           ? localRecording.recorded
-            ? 'Replace the private local copy. SyncShow will not upload or publish the chosen file.'
-            : 'Copy one MP3, M4A, Opus, or MP4 recording into SyncShow’s private local storage.'
+            ? 'Replace the private local copy. libre.show will not upload or publish the chosen file.'
+            : 'Copy one MP3, M4A, Opus, or MP4 recording into libre.show’s private local storage.'
           : 'Choose the exact editable sermon revision before preserving a recording.';
       elements.btnPlaySermonRecording.disabled =
         postServiceLocked
@@ -12082,7 +12082,7 @@
         return [
           `Open the existing native draft for ${review.serviceSet.name}?`,
           '',
-          'SyncShow will open its exact current revision without replacing any edits.',
+          'libre.show will open its exact current revision without replacing any edits.',
           'The original PowerPoint presentations remain untouched.'
         ].join('\n');
       }
@@ -12095,7 +12095,7 @@
         `${review.positionCount} synchronized positions were verified:`,
         ...sourceLines,
         '',
-        'SyncShow will copy the exact rendered slide images already used on this computer into a normal editable service.',
+        'libre.show will copy the exact rendered slide images already used on this computer into a normal editable service.',
         'The original PowerPoint files remain untouched and stay available as the current Show source.',
         'This first draft is visually source-faithful; replace content only after reviewing that range.'
       ].join('\n');
@@ -12201,10 +12201,10 @@
       const proposal = state.planLinkedPowerPointHandoffProposal;
       if (!proposal) return;
       const actionCopy = proposal.action === 'already-linked'
-        ? 'This exact sermon is already linked; SyncShow will reopen the same record.'
+        ? 'This exact sermon is already linked; libre.show will reopen the same record.'
         : proposal.action === 'link'
-          ? 'SyncShow will add this sermon to the existing exact service record.'
-          : 'SyncShow will create one follow-up record for this exact service and sermon.';
+          ? 'libre.show will add this sermon to the existing exact service record.'
+          : 'libre.show will create one follow-up record for this exact service and sermon.';
       elements.planLinkedPowerPointHandoffSermon.textContent =
         `${proposal.sermon.title} · ${proposal.sermon.speaker} · Community plan ${proposal.source.planId} · revision ${proposal.source.planRevision.slice(0, 12)}…`;
       elements.planLinkedPowerPointHandoffService.textContent =
@@ -12372,7 +12372,7 @@
           || companionSummary.serviceSet.serviceDate
             !== proposal.serviceSet.serviceDate) {
           throw new Error(
-            'SyncShow could not verify the exact sermon identity after saving.'
+            'libre.show could not verify the exact sermon identity after saving.'
           );
         }
         const applied = applyProjectResult(result);
@@ -12538,7 +12538,7 @@
           && companionSummary.serviceSet.serviceDate !== expectedServiceDate
         ) {
           throw new Error(
-            'SyncShow returned a PowerPoint service other than the one that just ended.'
+            'libre.show returned a PowerPoint service other than the one that just ended.'
           );
         }
         const applied = applyProjectResult(result);
@@ -13023,12 +13023,12 @@
         elements.currentServiceSongDialogTitle.textContent =
           'Review a local song family';
         elements.currentServiceSongDialogDescription.textContent =
-          'Capture the original song and, when present, one translation from the same or a different service presentation. SyncShow does not change the PowerPoint or share anything with Community.';
+          'Capture the original song and, when present, one translation from the same or a different service presentation. libre.show does not change the PowerPoint or share anything with Community.';
       } else {
         elements.currentServiceSongDialogTitle.textContent =
           'Review a song draft';
         elements.currentServiceSongDialogDescription.textContent =
-          'Choose one exact presentation and a consecutive run of lyric slides. SyncShow copies the selected text into the local Song Library editor; it does not change the PowerPoint or share anything with Community.';
+          'Choose one exact presentation and a consecutive run of lyric slides. libre.show copies the selected text into the local Song Library editor; it does not change the PowerPoint or share anything with Community.';
       }
       if (familyReviewOpen) {
         renderCurrentServiceSongFamilyReviewState();
@@ -14262,7 +14262,7 @@
       if (state.currentServiceSongFamilyCommitBusy) {
         elements.currentServiceSongFamilyCommitStatus.dataset.kind = '';
         elements.currentServiceSongFamilyCommitStatus.textContent =
-          'Writing the reviewed family as one local transaction. Keep SyncShow open.';
+          'Writing the reviewed family as one local transaction. Keep libre.show open.';
       } else if (state.currentServiceSongFamilyCommitMustRestart) {
         elements.currentServiceSongFamilyCommitStatus.dataset.kind =
           'warning';
@@ -14962,12 +14962,12 @@
           ? 'This newer revision cannot be reconciled from this review. Nothing will change; check the Community revision again before taking another action.'
           : reconciliation.mode === 'legacy-full-replace'
             ? 'This legacy project cannot be merged safely because its exact prior Community baseline is unavailable. Review the destructive fallback below: Keep local makes no change, while Use Community replaces all active editable Planning contents. Load and Show remain unchanged.'
-            : 'A newer Ready Community revision can be reconciled with this Mac’s Planning work. Review every conflict below; SyncShow will preserve non-conflicting local work, save a new local Planning revision, and leave Load and Show unchanged.';
+            : 'A newer Ready Community revision can be reconciled with this Mac’s Planning work. Review every conflict below; libre.show will preserve non-conflicting local work, save a new local Planning revision, and leave Load and Show unchanged.';
         if (replaceable) {
           elements.communityPlanConfirmationText.textContent =
             reconciliation.mode === 'legacy-full-replace'
               ? 'I understand that this legacy fallback replaces all active editable Planning contents with the reviewed Community revision. Keep the prior local revision in history, reopen Planning, and do not change Load or Show.'
-              : 'I reviewed every conflict choice and want SyncShow to preserve the selected local work, apply the selected Community changes, save a new Planning revision, reopen Planning, and leave Load and Show unchanged.';
+              : 'I reviewed every conflict choice and want libre.show to preserve the selected local work, apply the selected Community changes, save a new Planning revision, reopen Planning, and leave Load and Show unchanged.';
           elements.btnImportCommunityPlan.textContent =
             reconciliation.mode === 'legacy-full-replace'
               ? 'Use Community revision & open Planning'
@@ -14980,7 +14980,7 @@
             : preparable
               ? `${proposal.blockerCount} exact ${
                   proposal.blockerCount === 1 ? 'item is' : 'items are'
-                } missing or behind this Ready plan. Prepare only those referenced items, then SyncShow will check the current plan again.`
+                } missing or behind this Ready plan. Prepare only those referenced items, then libre.show will check the current plan again.`
               : `${proposal.blockerCount} exact ${
                   proposal.blockerCount === 1 ? 'blocker prevents' : 'blockers prevent'
                 } import. Resolve them locally or in Community, then review this plan again.`;
@@ -15079,7 +15079,7 @@
             }.`;
           return true;
         }
-        if (connected && /additional SyncShow resources/i.test(
+        if (connected && /additional libre.show resources/i.test(
           status?.warning || ''
         )) {
           state.communityPlanCapability = 'reconnect';
@@ -15091,7 +15091,7 @@
           ? 'unavailable'
           : 'reconnect';
         state.communityPlanCapabilityMessage = connected
-          ? 'This Community server does not currently offer service plans to SyncShow.'
+          ? 'This Community server does not currently offer service plans to libre.show.'
           : 'Connect or reconnect Heritage Community in Admin Settings before browsing service plans.';
         return false;
       } catch (error) {
@@ -15514,7 +15514,7 @@
         );
         const projectId = imported?.project?.id;
         if (!projectId) {
-          throw new Error('SyncShow did not return the imported Planning project.');
+          throw new Error('libre.show did not return the imported Planning project.');
         }
         state.communityPlanReview = null;
         resetCommunityPlanConflictChoices();
@@ -15584,7 +15584,7 @@
         const projectId = replaced?.project?.id;
         if (!projectId) {
           throw new Error(
-            'SyncShow did not return the reconciled Planning project.'
+            'libre.show did not return the reconciled Planning project.'
           );
         }
         state.communityPlanReview = null;
@@ -16243,7 +16243,7 @@
       const emptyCopy = elements.rundownEmpty.querySelector('p');
       if (!project) {
         emptyTitle.textContent = 'Choose or create a service';
-        emptyCopy.textContent = 'Open the service menu above to use a saved service or one prepared in Heritage Community. Load remains the default screen when SyncShow opens.';
+        emptyCopy.textContent = 'Open the service menu above to use a saved service or one prepared in Heritage Community. Load remains the default screen when libre.show opens.';
       } else if (isPowerPointCompanionProject(project)) {
         emptyTitle.textContent = 'PowerPoint sermon handoff';
         emptyCopy.textContent =
@@ -16642,7 +16642,7 @@
           'A generated reading belongs to another sermon revision, output treatment plan, or reviewed range. Review or remove those cues before adding a different reading, so the service cannot project both.';
       } else if (readingState.status === 'missing') {
         elements.sermonReadingStatus.textContent =
-          `${readingState.reference} is not yet complete in the rundown. SyncShow will resolve ${outputSummary} and split the passage into ${readingState.cueCount} readable ${
+          `${readingState.reference} is not yet complete in the rundown. libre.show will resolve ${outputSummary} and split the passage into ${readingState.cueCount} readable ${
             readingState.cueCount === 1 ? 'cue' : 'cues'
           } immediately before ${readingAnchorTitle}.`;
       } else if (readingState.status === 'all-hidden') {
@@ -16656,7 +16656,7 @@
       } else if (readingState.status === 'unsupported') {
         elements.sermonReadingStatus.dataset.kind = 'warning';
         elements.sermonReadingStatus.textContent =
-          'This confirmed primary reference crosses chapters or does not identify exact verses, so SyncShow will not guess how to project it.';
+          'This confirmed primary reference crosses chapters or does not identify exact verses, so libre.show will not guess how to project it.';
       } else if (readingState.status === 'selection-required') {
         elements.sermonReadingStatus.textContent =
           'Choose which confirmed primary passage the congregation will read.';
@@ -16977,7 +16977,7 @@
       renderSelectedSermonReadingStatus();
 
       let statusKind = '';
-      let status = 'Choose a reviewed packet and section; SyncShow will pin that exact immutable revision.';
+      let status = 'Choose a reviewed packet and section; libre.show will pin that exact immutable revision.';
       if (state.sermonsBusy) {
         status = 'Loading the local sermon library…';
       } else if (state.sermonLibraryError) {
@@ -17282,7 +17282,7 @@
         || typeof result.project !== 'object'
         || !SHA256_PATTERN.test(result.revisionId || '')
       ) {
-        throw new Error('SyncShow did not return the saved service revision.');
+        throw new Error('libre.show did not return the saved service revision.');
       }
       const priorCommunityBinding = communityPlanRevisionCheckBinding(
         state.currentProject,
@@ -17700,7 +17700,7 @@
           || !payload.health
           || typeof payload.health !== 'object'
         ) {
-          throw new Error('SyncShow returned attachment health for a different sermon revision.');
+          throw new Error('libre.show returned attachment health for a different sermon revision.');
         }
         state.sermonAttachmentHealth = payload.health;
         state.sermonAttachmentHealthCache.set(context.resourceId, {
@@ -17976,7 +17976,7 @@
         return false;
       }
       if (typeof api.proposeServiceSermonPacket !== 'function') {
-        setDialogError(elements.sermonPacketError, 'This SyncShow version cannot review current service files yet. You can still create a source-less sermon packet.');
+        setDialogError(elements.sermonPacketError, 'This libre.show version cannot review current service files yet. You can still create a source-less sermon packet.');
         return false;
       }
       clearSermonPacketProposal();
@@ -18460,7 +18460,7 @@
         context.speakerName
       ].filter(Boolean).join(' · ');
       elements.linkedSermonServiceSourcesDescription.textContent =
-        `Review the exact loaded presentation set and choose this week’s pastor manuscript for ${context.title}. SyncShow will add only compatible missing private sources to this existing sermon; it will not create another sermon, change the reading, build slides, or contact Community.`;
+        `Review the exact loaded presentation set and choose this week’s pastor manuscript for ${context.title}. libre.show will add only compatible missing private sources to this existing sermon; it will not create another sermon, change the reading, build slides, or contact Community.`;
       elements.linkedSermonServiceSourcesDialog.showModal();
       updateControlStates();
       window.setTimeout(
@@ -19157,7 +19157,7 @@
           || !['verified', 'missing', 'corrupt', 'unavailable'].includes(status)
         ) {
           throw new Error(
-            'SyncShow returned recording health for a different sermon revision.'
+            'libre.show returned recording health for a different sermon revision.'
           );
         }
         state.sermonRecordingHealth = {
@@ -19243,7 +19243,7 @@
         || !Number.isSafeInteger(chunkCount)
         || chunkCount < 1
         || receivedChunks > chunkCount) {
-        throw new Error('SyncShow returned invalid private-upload progress.');
+        throw new Error('libre.show returned invalid private-upload progress.');
       }
       return Object.freeze({
         phase: String(value.phase || ''),
@@ -19272,11 +19272,11 @@
         'reapproval-required',
         'sermon-not-synced'
       ].includes(status)) {
-        throw new Error('SyncShow returned an invalid private-upload state.');
+        throw new Error('libre.show returned an invalid private-upload state.');
       }
       const message = String(value?.message || '').trim();
       if (!message || message.length > 1000) {
-        throw new Error('SyncShow returned an invalid private-upload message.');
+        throw new Error('libre.show returned an invalid private-upload message.');
       }
       return Object.freeze({
         status,
@@ -19379,7 +19379,7 @@
         elements.sermonManagedUpload.dataset.kind = 'unavailable';
         elements.sermonManagedUploadBadge.textContent = 'Unavailable';
         elements.sermonManagedUploadStatus.textContent =
-          'This SyncShow build cannot use managed upload. Local playback and reviewed external recording links remain available.';
+          'This libre.show build cannot use managed upload. Local playback and reviewed external recording links remain available.';
         return;
       }
       if (busy && !upload) {
@@ -19778,7 +19778,7 @@
         elements.sermonPostService.dataset.kind = 'ready';
         elements.sermonPostServiceBadge.textContent = 'Published record';
         elements.sermonPostServiceStatus.textContent =
-          'This exact revision is already recorded as published. SyncShow will not revise or republish it from this local workflow.';
+          'This exact revision is already recorded as published. libre.show will not revise or republish it from this local workflow.';
       } else if (context.differentCurrentSummary) {
         elements.sermonPostService.dataset.kind = 'error';
         elements.sermonPostServiceBadge.textContent = 'Newer revision';
@@ -19802,7 +19802,7 @@
             ? `This sermon still identifies its exact recording, but the private file is missing on this computer. Choose the same file again to restore it; nothing will be uploaded or published.${inherited}${preserved}`
             : localRecording.restoreNeeded
               ? `This sermon still identifies its exact recording, but the private file failed integrity verification. Choose the same file again to repair it; nothing will be uploaded or published.${inherited}${preserved}`
-              : `This sermon’s local recording metadata failed verification. The canonical record must be reviewed before SyncShow can restore or rely on a private copy.${inherited}${preserved}`;
+              : `This sermon’s local recording metadata failed verification. The canonical record must be reviewed before libre.show can restore or rely on a private copy.${inherited}${preserved}`;
       } else if (
         localRecording.recorded
         && !localRecording.preserved
@@ -19816,7 +19816,7 @@
         elements.sermonPostServiceStatus.textContent =
           localRecording.healthStatus === 'checking'
             ? `Checking whether this exact recording is preserved privately on this computer.${inherited}${preserved}`
-            : `SyncShow could not verify the private recording on this computer. The reviewed web link, if any, is unchanged; try the check again before relying on the local copy.${inherited}${preserved}`;
+            : `libre.show could not verify the private recording on this computer. The reviewed web link, if any, is unchanged; try the check again before relying on the local copy.${inherited}${preserved}`;
       } else if (postService.ready) {
         elements.sermonPostService.dataset.kind = 'ready';
         elements.sermonPostServiceBadge.textContent = 'Ready';
@@ -19918,7 +19918,7 @@
             await api.stopSermonRecordingPlayback().catch(() => {});
           }
           throw new Error(
-            'SyncShow opened a recording player for a different sermon revision.'
+            'libre.show opened a recording player for a different sermon revision.'
           );
         }
         onStatus(
@@ -21540,7 +21540,7 @@
         || sourceId !== expectedSourceId
         || !rawProposal?.extraction
         || typeof rawProposal.extraction !== 'object') {
-        throw new Error('SyncShow returned an incomplete sermon extraction proposal.');
+        throw new Error('libre.show returned an incomplete sermon extraction proposal.');
       }
 
       const normalizeSuggestions = rawSuggestions => {
@@ -23245,7 +23245,7 @@
           || mapping.mode !== channelMappings[index].mode
           || mapping.bodyEntryId !== channelMappings[index].bodyEntryId)) {
           throw new Error(
-            'SyncShow returned canonical text for different output mappings.'
+            'libre.show returned canonical text for different output mappings.'
           );
         }
         state.nativeSermonSlidesProposal = proposal;
@@ -24331,7 +24331,7 @@
             proposal.proposal.sourceOptionsByChannel[mapping.channelId]
               ?.source.id !== mapping.sourceId)) {
           throw new Error(
-            'SyncShow returned sermon slides for different source mappings.'
+            'libre.show returned sermon slides for different source mappings.'
           );
         }
         if (sermonCueReconciliationProposalExpired(proposal)) {
@@ -24850,7 +24850,7 @@
           } catch (reloadError) {
             setNotice(
               'error',
-              `${message} SyncShow could not reload the newest version: ${errorMessage(reloadError, 'unknown error')}`,
+              `${message} libre.show could not reload the newest version: ${errorMessage(reloadError, 'unknown error')}`,
               { global: true }
             );
             return null;
@@ -24913,7 +24913,7 @@
               || result.project.planning.startTime !== startTime
             ) {
               throw new Error(
-                'SyncShow did not return the new service in Planning with the requested start time.'
+                'libre.show did not return the new service in Planning with the requested start time.'
               );
             }
           },
@@ -25053,7 +25053,7 @@
       if (resolution.action === 'create') {
         return focusWeeklySetupControl(
           elements.btnAddSermon,
-          'No sermon section exists yet. Choose Sermon in Add to create one; SyncShow did not change the service automatically.'
+          'No sermon section exists yet. Choose Sermon in Add to create one; libre.show did not change the service automatically.'
         );
       }
       if (resolution.action === 'choose') {
@@ -25152,7 +25152,7 @@
       if (action.targetKind === 'add-content') {
         return focusWeeklySetupControl(
           elements.btnAddText,
-          'Choose Text, Picture, Sermon, Bible, or Song in the Add and Library areas. SyncShow did not guess or add anything.'
+          'Choose Text, Picture, Sermon, Bible, or Song in the Add and Library areas. libre.show did not guess or add anything.'
         );
       }
       if (action.targetKind === 'song-library') {
@@ -25432,7 +25432,7 @@
         openWeeklySermonAnchorChooser(current);
         setDialogError(
           elements.weeklySermonAnchorError,
-          'More than one sermon section is now present. Choose the exact section; SyncShow did not guess.'
+          'More than one sermon section is now present. Choose the exact section; libre.show did not guess.'
         );
         return false;
       }
@@ -25506,7 +25506,7 @@
         const sermonNextStep = weeklySermon.action === 'select'
           ? ` “${weeklySermon.candidates[0].title}” is selected; choose or create this week’s exact sermon packet.`
           : weeklySermon.action === 'choose'
-            ? ` It has ${weeklySermon.candidates.length} sermon sections; use Choose sermon section so SyncShow does not guess.`
+            ? ` It has ${weeklySermon.candidates.length} sermon sections; use Choose sermon section so libre.show does not guess.`
             : ' Use Add this week’s sermon to create its sermon section.';
         setNotice(
           'success',
@@ -26192,7 +26192,7 @@
     async function importProject() {
       if (!state.available || state.mutationBusy || state.publishBusy) return;
       state.mutationBusy = true;
-      setNotice('busy', 'Choose a portable SyncShow service…');
+      setNotice('busy', 'Choose a portable libre.show service…');
       updateControlStates();
       try {
         const rawResult = await api.importServiceProject();
@@ -26869,7 +26869,7 @@
           : '[Saved source unavailable]';
         const maximumPreviewCharacters = 50000;
         const preview = source.length > maximumPreviewCharacters
-          ? `${source.slice(0, maximumPreviewCharacters)}\n\n[Preview shortened in SyncShow]`
+          ? `${source.slice(0, maximumPreviewCharacters)}\n\n[Preview shortened in libre.show]`
           : source;
         const sourcePreview = createElement('pre');
         sourcePreview.textContent = preview;
@@ -27148,7 +27148,7 @@
         setSongPublicLinkMessage(
           'pending',
           'Checking public-link access…',
-          'SyncShow is checking this Community connection without changing the song.'
+          'libre.show is checking this Community connection without changing the song.'
         );
         return;
       }
@@ -27189,7 +27189,7 @@
         setSongPublicLinkMessage(
           'warning',
           canWrite
-            ? 'Public-link management needs a newer SyncShow build'
+            ? 'Public-link management needs a newer libre.show build'
             : 'Public links are read-only on this connection',
           `${countDetail} Creating and revoking links requires separately approved link-manager access.`
         );
@@ -27271,7 +27271,7 @@
         setSongCommunityMessage(
           'warning',
           'Community sharing is not included in this build',
-          'The song still saves to the local library. Open a newer SyncShow build to share it with Heritage Community.'
+          'The song still saves to the local library. Open a newer libre.show build to share it with Heritage Community.'
         );
         return;
       }
@@ -27280,8 +27280,8 @@
           'pending',
           state.songCommunitySharingBusy ? 'Applying Community access…' : 'Checking Community copy…',
           state.songCommunitySharingBusy
-            ? 'The local song remains saved while SyncShow applies this separate member-sharing choice.'
-            : 'SyncShow is reading the saved Community copy and its exact family review.'
+            ? 'The local song remains saved while libre.show applies this separate member-sharing choice.'
+            : 'libre.show is reading the saved Community copy and its exact family review.'
         );
         return;
       }
@@ -27334,9 +27334,9 @@
             : state.songCommunityError
               || (communityConflictApiAvailable()
                 ? (reviewStatus === 'current'
-                  ? 'The exact saved local family has a current rights review. Review both copies here; SyncShow will not overwrite either one until you choose.'
+                  ? 'The exact saved local family has a current rights review. Review both copies here; libre.show will not overwrite either one until you choose.'
                   : 'The local and Community copies both changed. Review the exact saved family before keeping it member-visible, then compare both copies here.')
-                : 'The local and Community copies both changed. Open a newer SyncShow build to review them; neither copy was overwritten.')
+                : 'The local and Community copies both changed. Open a newer libre.show build to review them; neither copy was overwritten.')
         );
         return;
       }
@@ -27344,7 +27344,7 @@
         setSongCommunityMessage(
           'warning',
           'Community copy is archived',
-          'Local edits still save. SyncShow will not silently republish the archived Community copy.'
+          'Local edits still save. libre.show will not silently republish the archived Community copy.'
         );
         return;
       }
@@ -27399,7 +27399,7 @@
           `${confirmedDetail} ${
             disconnected
               ? 'The queued restriction will retry after this computer reconnects.'
-              : 'SyncShow is waiting for Heritage Community to confirm the private state.'
+              : 'libre.show is waiting for Heritage Community to confirm the private state.'
           }`
         );
         return;
@@ -27454,7 +27454,7 @@
             ? `${confirmedDetail} ${
                 disconnected
                   ? 'The queued restriction will retry after this computer reconnects.'
-                  : 'SyncShow is waiting for Heritage Community to confirm the private state.'
+                  : 'libre.show is waiting for Heritage Community to confirm the private state.'
               }`
             : `${confirmedDetail} This local member-sharing choice is not authority and will not be sent by background sync. Open Review and submit to send a fresh online transaction.`
         );
@@ -27798,7 +27798,7 @@
           || !proposal.family
           || !Array.isArray(proposal.family.documents)
           || proposal.family.documents.length < 1) {
-          throw new Error('SyncShow did not return a current, complete song-family review.');
+          throw new Error('libre.show did not return a current, complete song-family review.');
         }
         state.songCommunitySharingProposal = {
           proposalToken: proposal.proposalToken,
@@ -28388,7 +28388,7 @@
           || !Array.isArray(result.family.documents)
           || result.family.documents.length < 1) {
           throw new Error(
-            'SyncShow did not return a current, complete public-link family review.'
+            'libre.show did not return a current, complete public-link family review.'
           );
         }
         state.songPublicLinkProposal = {
@@ -28681,7 +28681,7 @@
         if (!conflict
           || !Array.isArray(conflict.localDocuments)
           || !Array.isArray(conflict.communityDocuments)) {
-          throw new Error('SyncShow could not read both saved copies. Close this review and sync songs again.');
+          throw new Error('libre.show could not read both saved copies. Close this review and sync songs again.');
         }
         state.songCommunityConflict = conflict;
         state.songCommunityConflictError = null;
@@ -28785,7 +28785,7 @@
           const retainedWarning = warningCode === 'RETAINED_LOCAL_DOCUMENTS'
             ? 'Community was applied to matching songs, but extra local translations were retained. The conflict remains. Review the refreshed copies, then keep this Mac’s copy if the full local family should be published.'
             : (result?.warning
-              || 'The conflict remains because SyncShow could not safely apply that choice. Neither remaining copy was overwritten.');
+              || 'The conflict remains because libre.show could not safely apply that choice. Neither remaining copy was overwritten.');
           state.songCommunityConflictBusy = false;
           state.songCommunityRemoteState = {
             ...(result?.songState || state.songCommunityRemoteState || {}),
@@ -29070,15 +29070,15 @@
         setNotice(
           'busy',
           state.songSaveBusy
-            ? 'Wait for the song to finish saving before closing SyncShow.'
+            ? 'Wait for the song to finish saving before closing libre.show.'
             : state.songPublicLinksBusy
-              ? 'Wait for the public-link operation to finish before closing SyncShow.'
-              : 'Wait for the Community sharing review to finish before closing SyncShow.'
+              ? 'Wait for the public-link operation to finish before closing libre.show.'
+              : 'Wait for the Community sharing review to finish before closing libre.show.'
         );
         return;
       }
       if (!songDraftIsDirty()) return;
-      if (window.confirm('Discard the unsaved song changes and close SyncShow?')) return;
+      if (window.confirm('Discard the unsaved song changes and close libre.show?')) return;
       event.preventDefault();
       event.returnValue = false;
     }
@@ -29088,11 +29088,11 @@
       if (state.mutationBusy || state.publishBusy) {
         event.preventDefault();
         event.returnValue = false;
-        setNotice('busy', 'Wait for the service item to finish saving before closing SyncShow.');
+        setNotice('busy', 'Wait for the service item to finish saving before closing libre.show.');
         return;
       }
       if (!editItemDraftIsDirty()) return;
-      if (window.confirm('Discard the unsaved service-item changes and close SyncShow?')) return;
+      if (window.confirm('Discard the unsaved service-item changes and close libre.show?')) return;
       event.preventDefault();
       event.returnValue = false;
     }
@@ -29565,7 +29565,7 @@
             channelId !== state.currentProject.channelIds[index])
         ) {
           throw new Error(
-            'SyncShow did not return one exact mapping row for every output.'
+            'libre.show did not return one exact mapping row for every output.'
           );
         }
         if (
@@ -29573,7 +29573,7 @@
           || review.range.positionCount < 1
         ) {
           throw new Error(
-            'SyncShow did not return one exact PowerPoint range.'
+            'libre.show did not return one exact PowerPoint range.'
           );
         }
         if (!currentPicture) {
@@ -29653,7 +29653,7 @@
           || proposalChannelIds.some((channelId, index) =>
             channelId !== state.currentProject.channelIds[index])
         ) {
-          throw new Error('SyncShow returned an incomplete song-range comparison.');
+          throw new Error('libre.show returned an incomplete song-range comparison.');
         }
         state.currentServiceSongRangeProposal = proposal;
         state.currentServiceSongRangeOffset = 0;
@@ -29871,7 +29871,7 @@
       if (!item) {
         setNotice(
           'warning',
-          'The item was added, but SyncShow could not identify exactly one new rundown item to select. Review the saved service before continuing.',
+          'The item was added, but libre.show could not identify exactly one new rundown item to select. Review the saved service before continuing.',
           { global: true }
         );
         return false;
@@ -29992,7 +29992,7 @@
       if (!replacementItemId || replacement?.kind !== 'song') {
         setNotice(
           'error',
-          'The song was replaced, but SyncShow could not select the saved replacement. Reopen this exact service before making another change.',
+          'The song was replaced, but libre.show could not select the saved replacement. Reopen this exact service before making another change.',
           { global: true }
         );
         return false;
@@ -30757,7 +30757,7 @@
             state.redoStack = [];
             setNotice(
               'error',
-              `${message} SyncShow could not reload the newest version: ${errorMessage(reloadError, 'unknown error')}`,
+              `${message} libre.show could not reload the newest version: ${errorMessage(reloadError, 'unknown error')}`,
               { global: true }
             );
             return;
@@ -30944,7 +30944,7 @@
           } catch (reloadError) {
             setNotice(
               'error',
-              `${message} SyncShow could not reload the newest version: ${errorMessage(reloadError, 'unknown error')}`,
+              `${message} libre.show could not reload the newest version: ${errorMessage(reloadError, 'unknown error')}`,
               { global: true }
             );
           }

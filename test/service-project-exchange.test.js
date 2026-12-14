@@ -428,7 +428,7 @@ test('a song, pinned Bible passage, and picture round-trip offline through one v
     appVersion: '1.4.0-test'
   });
   const exported = await exchange.exportBundle(fixture.saved.project.id, fixture.saved.revisionId);
-  assert.match(exported.fileName, /^2026-07-26-portable-sunday-service\.syncshow-service$/);
+  assert.match(exported.fileName, /^2026-07-26-portable-sunday-service\.libreshow$/);
   assert.equal(exported.assetCount, 1);
   assert.equal(exported.manifest.project.revisionId, fixture.saved.revisionId);
   assert.deepEqual([...inspectZipStructure(exported.buffer).keys()], [
@@ -963,4 +963,11 @@ test('custom preset metadata is never misrepresented as a portable service', asy
     new ServiceProjectExchange({ projectStore: fixture.store }).exportBundle(custom.project.id, custom.revisionId),
     expectExchangeCode('UNSUPPORTED_PORTABLE_PRESET_PACK')
   );
+});
+
+test('portable services save as .libreshow and both endings are accepted', () => {
+  const exchange = require('../src/services/project/ServiceProjectExchange');
+  assert.equal(exchange.LIBRESHOW_EXTENSION, '.libreshow');
+  assert.deepEqual([...exchange.BUNDLE_FILE_EXTENSIONS], ['libreshow', 'syncshow-service']);
+  assert.equal(exchange.BUNDLE_EXTENSION, '.syncshow-service', 'older files keep their ending');
 });

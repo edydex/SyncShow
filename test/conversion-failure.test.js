@@ -24,7 +24,7 @@ test('a PowerPoint-in-use failure crosses IPC as a bounded close-and-retry envel
       schemaVersion: 1,
       code: PowerPointStrategy.POWERPOINT_IN_USE_CODE,
       message:
-        'PowerPoint is open. Close PowerPoint, then retry. SyncShow will not close or change PowerPoint.',
+        'PowerPoint is open. Close PowerPoint, then retry. libre.show will not close or change PowerPoint.',
       retryable: true,
       recoveryAction: CLOSE_POWERPOINT_AND_RETRY_ACTION
     }

@@ -25,7 +25,7 @@ const sourceManifest = require('../package.json');
 const SOURCE_REVISION = 'a'.repeat(40);
 const APPLICATION = Object.freeze({
   name: 'sync-show',
-  productName: 'SyncShow',
+  productName: sourceManifest.build.productName,
   version: sourceManifest.version
 });
 
@@ -83,7 +83,7 @@ async function packageFixture(t, targetKey, {
       : 'linux-unpacked';
   const appOutDir = path.join(root, appOutDirectoryName);
   const resourcesRoot = target.platform === 'darwin'
-    ? path.join(appOutDir, 'SyncShow.app', 'Contents', 'Resources')
+    ? path.join(appOutDir, `${APPLICATION.productName}.app`, 'Contents', 'Resources')
     : path.join(appOutDir, 'resources');
   const archivePath = path.join(resourcesRoot, 'app.asar');
   const asarSource = path.join(root, 'asar-source');
@@ -126,9 +126,9 @@ async function packageFixture(t, targetKey, {
     runtimeArchitecture || target.arch
   );
   const runtimePath = target.platform === 'darwin'
-    ? path.join(appOutDir, 'SyncShow.app', 'Contents', 'MacOS', 'SyncShow')
+    ? path.join(appOutDir, `${APPLICATION.productName}.app`, 'Contents', 'MacOS', APPLICATION.productName)
     : target.platform === 'win32'
-      ? path.join(appOutDir, 'SyncShow.exe')
+      ? path.join(appOutDir, `${APPLICATION.productName}.exe`)
       : path.join(appOutDir, APPLICATION.name);
   await fs.mkdir(path.dirname(runtimePath), { recursive: true });
   await fs.writeFile(runtimePath, runtimeBinary);
@@ -143,7 +143,7 @@ async function packageFixture(t, targetKey, {
   const ffmpegPath = target.platform === 'darwin'
     ? path.join(
       appOutDir,
-      'SyncShow.app',
+      `${APPLICATION.productName}.app`,
       'Contents',
       'Frameworks',
       'Electron Framework.framework',

@@ -94,7 +94,7 @@ test('Load separates SyncShow services from the legacy PPTX setup path', () => {
   assertContainsId(loadEssentials, 'btnImportSyncShowFileFromLoad');
   assertContainsId(loadEssentials, 'btnOpenPptxImportFromLoad');
   assert.match(loadEssentials, /<strong>Heritage Community<\/strong>/);
-  assert.match(loadEssentials, /<strong>Upload \.syncshow-service file<\/strong>/);
+  assert.match(loadEssentials, /<strong>Upload \.libreshow file<\/strong>/);
   assert.match(loadEssentials, /<strong>Legacy PPTX files<\/strong>/);
   assert.match(
     appSource,
@@ -113,7 +113,7 @@ test('Prepare opens the single planner supplied by Heritage Community', () => {
   assert.doesNotMatch(communityShell, /btnPrepareCommunitySettings/u);
   assert.doesNotMatch(communityShell, /btnPrepareGoToLoad/u);
   assert.match(communityShell, /same planner used by Heritage Community/);
-  assert.match(communityShell, /shown inside SyncShow/);
+  assert.match(communityShell, /shown inside libre\.show/);
   assertContainsId(communityShell, 'communityPlannerViewport');
   assert.match(preparePanel, /id="legacyPrepareShell"[^>]+hidden/,
     'the local offline tools stay a deliberate second Prepare mode');
