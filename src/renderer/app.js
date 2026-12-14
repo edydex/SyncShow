@@ -47,6 +47,9 @@ const state = {
   lastSingleScreenRole: null,
   loadLocalServices: {
     items: [],
+    // The church's services from Heritage Community, listed by date on Load.
+    community: [],
+    showAllCommunity: false,
     busy: false,
     error: null
   },
@@ -287,7 +290,11 @@ const elements = {
   btnLoadSuggested: document.getElementById('btnLoadSuggested'),
   btnLoadOther: document.getElementById('btnLoadOther'),
   loadOtherOptions: document.getElementById('loadOtherOptions'),
+  suggestedServiceKicker: document.getElementById('suggestedServiceKicker'),
   suggestedServiceTitle: document.getElementById('suggestedServiceTitle'),
+  churchServiceLibrary: document.getElementById('churchServiceLibrary'),
+  churchServiceList: document.getElementById('churchServiceList'),
+  btnChurchServicesMore: document.getElementById('btnChurchServicesMore'),
   suggestedServiceDetail: document.getElementById('suggestedServiceDetail'),
   loadLocalServiceList: document.getElementById('loadLocalServiceList'),
   btnRefreshLocalServices: document.getElementById('btnRefreshLocalServices'),
@@ -698,18 +705,11 @@ function setupEventListeners() {
     const service = state.suggestedService;
     if (!service) return;
     if (service.source === 'local') return loadLocalService(service, elements.btnLoadSuggested);
-    elements.btnLoadSuggested.disabled = true;
-    beginNativeServiceLoad(service.id);
-    try {
-      const loaded = await sharedServiceController?.openById?.(service.id);
-      if (!loaded && !state.nativeLoadError) failNativeServiceLoad('The selected service could not be loaded. Check the Community connection and try again.');
-    } catch (error) {
-      failNativeServiceLoad(operatorErrorMessage(error, 'The selected service could not be loaded.'));
-    } finally {
-      state.nativeLoadBusy = false;
-      elements.btnLoadSuggested.disabled = false;
-      checkReadyState();
-    }
+    return loadCommunityService(service.id, elements.btnLoadSuggested);
+  });
+  elements.btnChurchServicesMore.addEventListener('click', () => {
+    state.loadLocalServices.showAllCommunity = !state.loadLocalServices.showAllCommunity;
+    renderChurchServices();
   });
   elements.outputPreviewSelect.addEventListener('change', selectOutputPreview);
   elements.btnTestOutput.addEventListener('click', () => startPresentation(true));
@@ -1400,6 +1400,59 @@ function renderLoadLocalServices() {
   }
 }
 
+/** Opens one of the church's services from Heritage Community and loads it for Show. */
+async function loadCommunityService(syncId, button) {
+  if (!syncId) return;
+  if (button) button.disabled = true;
+  beginNativeServiceLoad(syncId);
+  try {
+    const loaded = await sharedServiceController?.openById?.(syncId);
+    if (!loaded && !state.nativeLoadError) failNativeServiceLoad('The selected service could not be loaded. Check the Community connection and try again.');
+  } catch (error) {
+    failNativeServiceLoad(operatorErrorMessage(error, 'The selected service could not be loaded.'));
+  } finally {
+    state.nativeLoadBusy = false;
+    if (button) button.disabled = false;
+    checkReadyState();
+  }
+}
+
+const CHURCH_SERVICES_SHOWN = 5;
+
+/** The church's services by date (today's first), each with its own Load button. */
+function renderChurchServices() {
+  const list = elements.churchServiceList;
+  const today = serviceDateForProfile();
+  const services = window.SyncShowRecentServices.servicesByDate(state.loadLocalServices.community, today);
+  elements.churchServiceLibrary.hidden = services.length === 0;
+  list.replaceChildren();
+  const showAll = state.loadLocalServices.showAllCommunity;
+  for (const service of showAll ? services : services.slice(0, CHURCH_SERVICES_SHOWN)) {
+    const row = createElement('div', `local-service-row${service.serviceDate === today ? ' is-today' : ''}`);
+    row.dataset.syncId = service.id;
+    row.setAttribute('role', 'listitem');
+    const copy = createElement('span', 'local-service-row-copy');
+    copy.append(
+      createElement('strong', '', service.title || 'Untitled service'),
+      createElement('small', '', [
+        service.serviceDate === today ? 'Today' : '',
+        formatServiceDate(service.serviceDate),
+        service.syncVersion ? `version ${service.syncVersion}` : ''
+      ].filter(Boolean).join(' · '))
+    );
+    const actions = createElement('span', 'local-service-row-actions');
+    const loadButton = createElement('button', 'btn btn-primary btn-compact', 'Load');
+    loadButton.type = 'button';
+    loadButton.addEventListener('click', () => loadCommunityService(service.id, loadButton));
+    actions.append(loadButton);
+    row.append(copy, actions);
+    list.appendChild(row);
+  }
+  elements.btnChurchServicesMore.hidden = services.length <= CHURCH_SERVICES_SHOWN;
+  elements.btnChurchServicesMore.textContent = showAll ? 'Show fewer' : `Show all ${services.length}`;
+  elements.btnChurchServicesMore.setAttribute('aria-expanded', String(showAll));
+}
+
 async function refreshLoadLocalServices() {
   if (state.loadLocalServices.busy || typeof window.api?.listServiceProjects !== 'function') return;
   state.loadLocalServices.busy = true;
@@ -1419,7 +1472,12 @@ async function refreshLoadLocalServices() {
   const [local, remote] = results;
   if (local.status === 'fulfilled') state.loadLocalServices.items = local.value;
   else state.loadLocalServices.error = operatorErrorMessage(local.reason, 'Saved services could not be listed.');
-  state.suggestedService = helper.selectLatestService(state.loadLocalServices.items, remote.status === 'fulfilled' ? remote.value : []);
+  state.loadLocalServices.community = remote.status === 'fulfilled' ? remote.value : [];
+  // Today's service first, else the next one this week, else the one worked on last.
+  const choice = helper.selectServiceForDate(state.loadLocalServices.items, state.loadLocalServices.community, serviceDateForProfile());
+  state.suggestedService = choice.service;
+  elements.suggestedServiceKicker.textContent = { today: 'TODAY’S SERVICE', upcoming: 'NEXT SERVICE' }[choice.reason] || 'LAST WORKED ON';
+  renderChurchServices();
   const service = state.suggestedService;
   elements.suggestedServiceTitle.textContent = service?.title || 'Choose your first service';
   const edited = service?.changedAt || service?.updatedAt;

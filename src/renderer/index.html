@@ -756,13 +756,23 @@
           <p id="loadPrepareWarning" class="load-prepare-warning" role="alert" hidden></p>
           <section id="loadSyncShowPanel" class="load-mode-panel" role="tabpanel" aria-labelledby="loadTabSyncShow" data-load-panel="syncshow">
             <section class="suggested-service" aria-labelledby="suggestedServiceTitle">
-              <p class="section-kicker">LAST WORKED ON</p>
+              <p id="suggestedServiceKicker" class="section-kicker">LAST WORKED ON</p>
               <h3 id="suggestedServiceTitle">Finding your latest service…</h3>
               <p id="suggestedServiceDetail" aria-live="polite"></p>
               <div class="suggested-service-actions">
                 <button id="btnLoadSuggested" type="button" class="btn btn-primary" disabled>Load service</button>
                 <button id="btnLoadOther" type="button" class="btn btn-secondary" aria-expanded="false" aria-controls="loadOtherOptions">Load other</button>
               </div>
+            </section>
+            <section id="churchServiceLibrary" class="local-service-library church-service-library" aria-labelledby="churchServiceLibraryHeading" hidden>
+              <div class="local-service-library-heading">
+                <div>
+                  <h3 id="churchServiceLibraryHeading">Church services</h3>
+                  <p>From Heritage Community, by date.</p>
+                </div>
+                <button type="button" id="btnChurchServicesMore" class="btn btn-quiet btn-compact" aria-expanded="false" hidden>Show all</button>
+              </div>
+              <div id="churchServiceList" class="local-service-list" role="list" aria-live="polite"></div>
             </section>
             <div id="loadOtherOptions" hidden>
             <div class="load-source-actions">
