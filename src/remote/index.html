@@ -7,7 +7,7 @@
   <meta name="color-scheme" content="dark">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
-  <title>SyncShow Remote</title>
+  <title>libre.show Remote</title>
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/teaching.css">
 </head>
@@ -18,7 +18,7 @@
     <header class="app-header">
       <div class="brand-mark" aria-hidden="true">S</div>
       <div class="brand-copy">
-        <h1>SyncShow Remote</h1>
+        <h1>libre.show Remote</h1>
         <p>Show control only</p>
       </div>
       <span id="connectionBadge" class="connection-badge is-waiting" role="status" aria-live="polite">Connecting</span>
@@ -26,7 +26,7 @@
 
     <div id="connectionNotice" class="connection-notice" role="status" aria-live="polite" hidden>
       <span class="connection-notice-dot" aria-hidden="true"></span>
-      <span id="connectionNoticeText">Trying to reconnect. No action will be sent until SyncShow confirms the connection.</span>
+      <span id="connectionNoticeText">Trying to reconnect. No action will be sent until libre.show confirms the connection.</span>
     </div>
 
     <main id="mainContent">
@@ -35,7 +35,7 @@
           <div class="pairing-icon" aria-hidden="true">R</div>
           <p class="eyebrow">PHONE REMOTE</p>
           <h2 id="pairingTitle">Connect to this Show</h2>
-          <p id="pairingDescription">Scan the QR code shown on the SyncShow computer, or enter its six-digit pairing code.</p>
+          <p id="pairingDescription">Scan the QR code shown on the libre.show computer, or enter its six-digit pairing code.</p>
         </div>
 
         <div id="ticketPairingProgress" class="pairing-progress" role="status" aria-live="polite" hidden>
@@ -60,14 +60,14 @@
           <button id="btnPair" class="button button-primary button-large" type="submit">Connect to Show</button>
         </form>
 
-        <p class="trust-note"><strong>Trusted-network only.</strong> This phone must be on the same private Wi-Fi or wired network as SyncShow.</p>
+        <p class="trust-note"><strong>Trusted-network only.</strong> This phone must be on the same private Wi-Fi or wired network as libre.show.</p>
       </section>
 
       <section id="showEndedView" class="ended-view" aria-labelledby="showEndedTitle" hidden>
         <div class="ended-icon" aria-hidden="true">✓</div>
         <p class="eyebrow">REMOTE ENDED</p>
         <h2 id="showEndedTitle">Remote access has ended</h2>
-        <p id="showEndedMessage">The local operator turned Remote off or opened a different Show. Scan the new QR code on the SyncShow computer to reconnect.</p>
+        <p id="showEndedMessage">The local operator turned Remote off or opened a different Show. Scan the new QR code on the libre.show computer to reconnect.</p>
         <button id="btnReturnToPairing" class="button button-secondary button-large" type="button">Enter a new code</button>
       </section>
 
@@ -119,7 +119,7 @@
           <span id="showModeIcon" class="show-mode-icon" aria-hidden="true">●</span>
           <span>
             <strong id="showModeTitle">Waiting for Show state</strong>
-            <small id="showModeDescription">Controls will unlock after SyncShow responds.</small>
+            <small id="showModeDescription">Controls will unlock after libre.show responds.</small>
           </span>
         </div>
 
@@ -145,7 +145,7 @@
             <button id="btnRestore" class="button button-show button-control" type="button" disabled>Show / Restore</button>
             <button id="btnClear" class="button button-clear button-control" type="button" disabled>Clear to black</button>
           </div>
-          <p class="local-authority-copy">The SyncShow computer stays in charge. Files, screens, and settings cannot be changed here.</p>
+          <p class="local-authority-copy">The libre.show computer stays in charge. Files, screens, and settings cannot be changed here.</p>
         </section>
 
         <section class="cue-stack" aria-label="Current and next cues">
@@ -161,7 +161,7 @@
               <img id="currentCueImage" alt="" hidden>
               <div id="currentCueImageFallback" class="cue-image-fallback">Preview unavailable</div>
             </div>
-            <p id="currentCueText" class="cue-text">SyncShow will show the current cue here.</p>
+            <p id="currentCueText" class="cue-text">libre.show will show the current cue here.</p>
           </article>
 
           <article id="nextCueCard" class="cue-card cue-card-next" aria-labelledby="nextCueHeading">

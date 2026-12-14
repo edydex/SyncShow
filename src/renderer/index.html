@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' file: data:;">
-  <title>SyncShow</title>
+  <title>libre.show</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="translation-controls.css">
   <link rel="stylesheet" href="bible-import.css">
@@ -17,10 +17,10 @@
           <button id="btnOpenSettings" type="button" class="btn btn-secondary" aria-controls="advancedSetupDetails">Admin Settings</button>
           <button id="btnStartBlank" type="button" class="btn btn-secondary" aria-haspopup="dialog" aria-controls="startBlankDialog">Start Blank</button>
         </div>
-        <div class="app-mark" aria-hidden="true">S</div>
+        <div class="app-mark" aria-hidden="true">L</div>
         <div>
           <div class="app-title-row">
-            <h1 class="app-title">SyncShow</h1>
+            <h1 class="app-title">libre.show</h1>
           </div>
           <span class="app-subtitle" id="appSubtitle">Load today’s service</span>
         </div>
@@ -70,7 +70,7 @@
       <div id="communityPrepareShell" class="community-prepare-shell">
         <div id="plannerSyncStrip" class="planner-sync-strip" hidden><span id="plannerSyncStatus" role="status"></span><button id="btnReviewPlannerConflict" class="btn btn-secondary" type="button">Review versions</button></div>
         <h2 id="communityPrepareHeading" class="sr-only" tabindex="-1">Community planner</h2>
-        <p class="sr-only">This is the same planner used by Heritage Community, shown inside SyncShow. Uses only your Heritage Community admin account—never the computer’s system password.</p>
+        <p class="sr-only">This is the same planner used by Heritage Community, shown inside libre.show. Uses only your Heritage Community admin account—never the computer’s system password.</p>
         <div id="communityPlannerViewport" class="community-planner-viewport" aria-label="Embedded Heritage Community service planner">
           <div class="community-planner-placeholder">
             <span class="community-prepare-mark" aria-hidden="true">H</span>
@@ -230,7 +230,7 @@
                   </div>
                   <span class="prepare-planning-origin-badge">Offline local copy</span>
                 </div>
-                <p class="prepare-planning-origin-copy">This saved service stays available offline. Opening it does not require a Community connection, and SyncShow does not refresh it in the background.</p>
+                <p class="prepare-planning-origin-copy">This saved service stays available offline. Opening it does not require a Community connection, and libre.show does not refresh it in the background.</p>
                 <dl class="prepare-planning-origin-details">
                   <div>
                     <dt>Plan identity</dt>
@@ -267,7 +267,7 @@
                 <div class="prepare-service-readiness-actions">
                   <div id="prepareWeeklySetupNext" class="prepare-weekly-setup-next" hidden>
                     <button type="button" id="btnContinueWeeklySetup" class="btn btn-primary btn-compact" aria-describedby="prepareWeeklySetupHelp prepareWeeklySetupStatus" disabled>Continue setup</button>
-                    <small id="prepareWeeklySetupHelp">SyncShow will open the first unresolved weekly check for this exact saved service revision.</small>
+                    <small id="prepareWeeklySetupHelp">libre.show will open the first unresolved weekly check for this exact saved service revision.</small>
                     <p id="prepareWeeklySetupStatus" class="prepare-weekly-setup-status" role="status" aria-live="polite" aria-atomic="true" tabindex="-1">Open an exact service to find the next setup step.</p>
                   </div>
                   <button type="button" id="btnReviewServiceReadiness" class="btn btn-outline btn-compact" aria-haspopup="dialog" aria-controls="serviceReadinessDialog">Review plan &amp; exceptions</button>
@@ -474,7 +474,7 @@
                 </dl>
                 <p id="prepareSermonPostServiceStatus" class="prepare-sermon-post-service-status" role="status" aria-live="polite">Link an exact sermon packet before adding post-service links.</p>
                 <p id="prepareSermonPostServiceAudience" class="prepare-sermon-post-service-audience">Audience remains Private. Ready does not change the audience.</p>
-                <p id="prepareSermonPostServiceRecordingPrivacy" class="prepare-sermon-post-service-privacy">A chosen recording is copied into SyncShow’s private local storage on this computer. Its bytes and local path are not uploaded, published, or sent to Community by choosing or reviewing it. Nothing uploads in the background: only the separate explicit private-upload action below may send its verified bytes to a compatible Community server, and that action still does not publish the sermon. The verified filename, type, hash, and size are saved in the sermon record and may later sync to Community. Automatic recording cleanup is not available yet.</p>
+                <p id="prepareSermonPostServiceRecordingPrivacy" class="prepare-sermon-post-service-privacy">A chosen recording is copied into libre.show’s private local storage on this computer. Its bytes and local path are not uploaded, published, or sent to Community by choosing or reviewing it. Nothing uploads in the background: only the separate explicit private-upload action below may send its verified bytes to a compatible Community server, and that action still does not publish the sermon. The verified filename, type, hash, and size are saved in the sermon record and may later sync to Community. Automatic recording cleanup is not available yet.</p>
                 <p class="prepare-sermon-post-service-meaning">Ready means this reviewed record can be saved to Community. It does not publish the sermon or make it public.</p>
                 <div id="prepareSermonManagedUpload" class="prepare-sermon-managed-upload" data-kind="waiting" role="region" aria-labelledby="prepareSermonManagedUploadHeading">
                   <div class="prepare-sermon-managed-upload-heading">
@@ -509,7 +509,7 @@
                 <p id="prepareSermonCommunityStatus" class="prepare-sermon-community-status" role="status" aria-live="polite">Link an exact local sermon revision to check its Community status.</p>
                 <p id="prepareSermonCommunityPublicationStatus" class="prepare-sermon-community-publication-status" role="status" aria-live="polite">Public sermon: Link an exact local sermon revision to check its admin-managed publication status.</p>
                 <p id="prepareSermonCommunityLiveStatus" class="prepare-sermon-community-publication-status" role="status" aria-live="polite" hidden>Live verification: Not checked from this computer.</p>
-                <p class="prepare-sermon-community-publication-help">Community admin owns Publish and Withdraw. After this exact Ready (or currently Published) revision is saved, Continue in Community opens that sermon in the manager review queue; it does not publish or withdraw anything. Draft sermons stay in SyncShow until they are marked Ready. Manager changes do not arrive live on this card, so return here and refresh the publication status after either action. Synced does not mean published. Current edits do not silently republish or replace an older live revision.</p>
+                <p class="prepare-sermon-community-publication-help">Community admin owns Publish and Withdraw. After this exact Ready (or currently Published) revision is saved, Continue in Community opens that sermon in the manager review queue; it does not publish or withdraw anything. Draft sermons stay in libre.show until they are marked Ready. Manager changes do not arrive live on this card, so return here and refresh the publication status after either action. Synced does not mean published. Current edits do not silently republish or replace an older live revision.</p>
                 <p class="prepare-sermon-community-privacy">This action shares the reviewed sermon record only. Attached PDF, PowerPoint, and other private source files stay on this computer and are not uploaded.</p>
                 <div class="prepare-sermon-community-actions">
                   <button type="button" id="btnPushCommunitySermon" class="btn btn-outline btn-compact" hidden disabled>Save sermon to Community</button>
@@ -686,7 +686,7 @@
                     </section>
                     <section id="prepareBibleOutputTreatments" class="prepare-bible-response prepare-bible-output-treatments" aria-labelledby="prepareBibleOutputsHeading" hidden>
                       <h4 id="prepareBibleOutputsHeading">Output treatments</h4>
-                      <p class="prepare-pane-subtitle">Choose a translation or hide the passage on every output. SyncShow resolves each translation from the canonical Bible source when you add it.</p>
+                      <p class="prepare-pane-subtitle">Choose a translation or hide the passage on every output. libre.show resolves each translation from the canonical Bible source when you add it.</p>
                       <div id="prepareBibleOutputs" class="prepare-song-output-list" aria-label="Bible treatment for every output"></div>
                     </section>
                     <div class="prepare-bible-actions">
@@ -744,8 +744,8 @@
 
           <nav class="load-mode-tabs" role="tablist" aria-label="Service file type">
             <button type="button" id="loadTabSyncShow" class="load-mode-tab is-active" role="tab" aria-selected="true" aria-controls="loadSyncShowPanel" data-load-tab="syncshow">
-              <span class="load-source-choice-mark" aria-hidden="true">S</span>
-              <span><strong>SyncShow service</strong><small>Local file or Heritage Community</small></span>
+              <span class="load-source-choice-mark" aria-hidden="true">L</span>
+              <span><strong>libre.show service</strong><small>Local file or Heritage Community</small></span>
             </button>
             <button type="button" id="loadTabPptx" class="load-mode-tab" role="tab" aria-selected="false" aria-controls="loadPptxPanel" data-load-tab="pptx" tabindex="-1">
               <span class="load-source-choice-mark" aria-hidden="true">P</span>
@@ -847,7 +847,7 @@
           <div class="readiness-icon" id="readinessIcon" aria-hidden="true">…</div>
           <div class="readiness-copy">
             <h3 id="readinessTitle">Checking the venue setup</h3>
-            <p id="readinessSummary">SyncShow is checking files and connected screens.</p>
+            <p id="readinessSummary">libre.show is checking files and connected screens.</p>
             <ul id="readinessIssues" class="readiness-issues"></ul>
             <div id="screenShortage" class="screen-shortage" role="group" aria-label="Screens left out for this run" hidden></div>
             <p id="restoreSummary" class="restore-summary" hidden></p>
@@ -865,7 +865,7 @@
             <header class="admin-settings-header">
               <div>
                 <p class="section-kicker">ADMIN SETTINGS</p>
-                <h2 id="adminSettingsHeading">Set up this SyncShow computer</h2>
+                <h2 id="adminSettingsHeading">Set up this libre.show computer</h2>
                 <p>Choose the part you need. Community, PowerPoint loading, and venue screens are configured separately.</p>
               </div>
               <button type="button" id="btnCloseAdminSettings" class="btn btn-secondary">Done</button>
@@ -940,7 +940,7 @@
 
                 <div id="serviceFolderScanStatus" class="service-scan-status" role="status" aria-live="polite">
                   <span class="service-status-dot" aria-hidden="true"></span>
-                  <span>Choose a service folder once, then SyncShow can load matching files automatically.</span>
+                  <span>Choose a service folder once, then libre.show can load matching files automatically.</span>
                 </div>
 
                 <div id="serviceSetResults" class="service-set-results" hidden>
@@ -949,7 +949,7 @@
                       <span>Files to load</span>
                       <select id="serviceSetSelect" class="display-dropdown"></select>
                     </label>
-                    <p>Dates stay together—SyncShow never fills a missing file with one from another service.</p>
+                    <p>Dates stay together—libre.show never fills a missing file with one from another service.</p>
                   </div>
 
                   <ul id="serviceSetRoleSummary" class="service-role-summary" aria-label="Files found for this service"></ul>
@@ -993,7 +993,7 @@
                     <button type="button" id="btnDisconnectCommunity" class="btn btn-danger-quiet" hidden>Disconnect</button>
                   </div>
                 </form>
-                <p id="communityConnectionHelp" class="settings-note">Connecting sends an approval link to the admin email and remembers this computer. SyncShow never asks for the computer’s system password.</p>
+                <p id="communityConnectionHelp" class="settings-note">Connecting sends an approval link to the admin email and remembers this computer. libre.show never asks for the computer’s system password.</p>
                 <div id="communityConnectionStatus" class="community-status-card" data-kind="idle" role="status" aria-live="polite">
                   <span class="community-status-dot" aria-hidden="true"></span>
                   <span class="community-status-copy">
@@ -1044,7 +1044,7 @@
                   </div>
                   <span id="sermonStorageBadge" class="service-state-badge">Not checked</span>
                 </div>
-                <p class="sermon-storage-intro">SyncShow keeps imported sermon manuscripts and slide notes private on this computer. A source remains protected while any saved sermon version, service-plan revision, or reviewed extraction still refers to it.</p>
+                <p class="sermon-storage-intro">libre.show keeps imported sermon manuscripts and slide notes private on this computer. A source remains protected while any saved sermon version, service-plan revision, or reviewed extraction still refers to it.</p>
                 <div id="sermonStorageStatus" class="sermon-storage-status" data-kind="idle" role="status" aria-live="polite">
                   <span class="sermon-storage-status-mark" aria-hidden="true">⌁</span>
                   <span>
@@ -1150,7 +1150,7 @@
                 <button type="button" id="btnSaveProfile" class="btn btn-primary" disabled>Save screen setup</button>
               </div>
               <p id="profileEditorStatus" class="settings-note" role="status" aria-live="polite">No unsaved screen changes.</p>
-              <p class="settings-note">SyncShow never silently substitutes a missing screen.</p>
+              <p class="settings-note">libre.show never silently substitutes a missing screen.</p>
             </section>
 
             <div id="expertSettingsSection" class="expert-settings">
@@ -1461,7 +1461,7 @@
       <div>
         <p class="section-kicker">HERITAGE COMMUNITY</p>
         <h2 id="sharedServicesTitle">Open the church’s shared service</h2>
-        <p id="sharedServicesDescription">Choose the exact service prepared in Community. SyncShow downloads it, builds the offline Show package, and keeps concurrent local changes safe for review.</p>
+        <p id="sharedServicesDescription">Choose the exact service prepared in Community. libre.show downloads it, builds the offline Show package, and keeps concurrent local changes safe for review.</p>
       </div>
       <button type="button" id="btnCloseSharedServices" class="btn btn-quiet">Close</button>
     </div>
@@ -1523,7 +1523,7 @@
       <section class="community-service-plan-detail" aria-label="Selected Community service plan">
         <div id="communityServicePlanDetailEmpty" class="prepare-empty-state">
           <h3 id="communityServicePlanDetailHeading">Choose a plan</h3>
-          <p>SyncShow will check the plan’s exact song, sermon, and Scripture revisions against this computer.</p>
+          <p>libre.show will check the plan’s exact song, sermon, and Scripture revisions against this computer.</p>
         </div>
         <div id="communityServicePlanDetailContent" hidden>
           <div class="community-service-plan-title-row">
@@ -1571,7 +1571,7 @@
     <form id="planLinkedPowerPointHandoffForm">
       <p class="section-kicker">COMMUNITY SERMON + POWERPOINT SHOW</p>
       <h2 id="planLinkedPowerPointHandoffTitle">Use this exact sermon with the current Show?</h2>
-      <p id="planLinkedPowerPointHandoffDescription" class="prepare-dialog-description">SyncShow will link the sermon already pinned by this imported Community plan to the exact verified PowerPoint service. It will not create another sermon, modify the presentations, publish anything, or contact Community.</p>
+      <p id="planLinkedPowerPointHandoffDescription" class="prepare-dialog-description">libre.show will link the sermon already pinned by this imported Community plan to the exact verified PowerPoint service. It will not create another sermon, modify the presentations, publish anything, or contact Community.</p>
       <section class="prepare-sermon-reference-preview" aria-labelledby="planLinkedPowerPointHandoffSermonHeading">
         <strong id="planLinkedPowerPointHandoffSermonHeading">Exact Community sermon</strong>
         <p id="planLinkedPowerPointHandoffSermon">Reviewing the selected sermon…</p>
@@ -1618,7 +1618,7 @@
     <form id="createSermonPacketForm">
       <p class="section-kicker">NEW SERMON PACKET</p>
       <h2 id="createSermonPacketTitle">Start the sermon record</h2>
-      <p id="createSermonPacketDescription" class="prepare-dialog-description">Confirm the sermon identity and primary passage. SyncShow will link this service to the exact saved revision.</p>
+      <p id="createSermonPacketDescription" class="prepare-dialog-description">Confirm the sermon identity and primary passage. libre.show will link this service to the exact saved revision.</p>
       <label class="field-group">
         <span>Sermon title</span>
         <input id="createSermonPacketName" class="text-input" type="text" maxlength="300" autocomplete="off" required placeholder="The Prayer That Transforms the Church">
@@ -1652,12 +1652,12 @@
         <input id="createSermonPacketAddReading" type="checkbox">
         <span>
           <strong>Insert a native Bible reading immediately before the sermon</strong>
-          <small>Leave this off when the service already includes the congregational reading. When selected, SyncShow splits longer readings into consecutive, readable cues linked to this exact sermon revision.</small>
+          <small>Leave this off when the service already includes the congregational reading. When selected, libre.show splits longer readings into consecutive, readable cues linked to this exact sermon revision.</small>
         </span>
       </label>
       <fieldset id="createSermonPacketReadingOutputTreatments" class="prepare-sermon-reading-output-treatments prepare-sermon-packet-reading-output-treatments" aria-describedby="createSermonPacketReadingOutputStatus" hidden>
         <legend>Reading output treatments</legend>
-        <p>Choose BSB, LSV, or Hidden for every output. SyncShow resolves each visible translation from its canonical Bible source when the packet is created.</p>
+        <p>Choose BSB, LSV, or Hidden for every output. libre.show resolves each visible translation from its canonical Bible source when the packet is created.</p>
         <div id="createSermonPacketReadingOutputs" class="prepare-song-output-list" aria-label="New sermon reading treatment for every output"></div>
         <p id="createSermonPacketReadingOutputStatus" class="prepare-sermon-reading-status" role="status" aria-live="polite">The reading will start in BSB on every output.</p>
       </fieldset>
@@ -1679,7 +1679,7 @@
     <form id="linkedSermonServiceSourcesForm">
       <p class="section-kicker">WEEKLY SERMON FILES</p>
       <h2 id="linkedSermonServiceSourcesTitle">Attach the current service files</h2>
-      <p id="linkedSermonServiceSourcesDescription" class="prepare-dialog-description">Review the exact loaded presentation set and choose this week’s pastor manuscript. SyncShow will add only compatible missing private sources to the sermon already linked here; it will not create another sermon, change the reading, build slides, or contact Community.</p>
+      <p id="linkedSermonServiceSourcesDescription" class="prepare-dialog-description">Review the exact loaded presentation set and choose this week’s pastor manuscript. libre.show will add only compatible missing private sources to the sermon already linked here; it will not create another sermon, change the reading, build slides, or contact Community.</p>
       <section class="prepare-sermon-reference-preview" aria-labelledby="linkedSermonServiceSourcesSermonHeading">
         <strong id="linkedSermonServiceSourcesSermonHeading">Exact linked sermon</strong>
         <p id="linkedSermonServiceSourcesSermonSummary">Choose a linked sermon group to begin.</p>
@@ -1711,7 +1711,7 @@
     <form id="attachSermonSourceForm">
       <p class="section-kicker">WEEKLY SERMON MATERIAL</p>
       <h2 id="attachSermonSourceTitle">Add the pastor’s reviewed material</h2>
-      <p id="attachSermonSourceDescription" class="prepare-dialog-description">Paste the writeup, the text intended for sermon slides, or both. SyncShow preserves the exact wording as private canonical sermon text; nothing is summarized, published, or sent to Community.</p>
+      <p id="attachSermonSourceDescription" class="prepare-dialog-description">Paste the writeup, the text intended for sermon slides, or both. libre.show preserves the exact wording as private canonical sermon text; nothing is summarized, published, or sent to Community.</p>
       <section class="prepare-sermon-material-section" aria-labelledby="attachSermonTextTitle">
         <div class="prepare-sermon-material-heading">
           <div>
@@ -1792,7 +1792,7 @@
     <form id="sermonPostServiceForm">
       <p class="section-kicker">AFTER THE SERVICE</p>
       <h2 id="sermonPostServiceTitle">Review post-service sermon links</h2>
-      <p id="sermonPostServiceDescription" class="prepare-dialog-description">Add durable HTTPS links for the sermon and recording. If complete sermon text was already reviewed in SyncShow, an external notes link is optional. Adding a recording URL keeps any recording already preserved in SyncShow’s private local storage. Nothing is uploaded, published, or sent to Community by this form.</p>
+      <p id="sermonPostServiceDescription" class="prepare-dialog-description">Add durable HTTPS links for the sermon and recording. If complete sermon text was already reviewed in libre.show, an external notes link is optional. Adding a recording URL keeps any recording already preserved in libre.show’s private local storage. Nothing is uploaded, published, or sent to Community by this form.</p>
       <label class="field-group" for="sermonPostServiceCanonicalUrl">
         <span>Canonical sermon page</span>
         <input id="sermonPostServiceCanonicalUrl" class="text-input" type="url" inputmode="url" maxlength="2048" autocomplete="off" aria-describedby="sermonPostServiceCanonicalHelp" placeholder="https://church.example/sermons/sermon-title">
@@ -1844,7 +1844,7 @@
           <input id="sermonPostServiceTextUrl" class="text-input" type="url" inputmode="url" maxlength="2048" autocomplete="off" aria-describedby="sermonPostServiceAvailabilityHelp" placeholder="https://church.example/sermons/sermon-notes.pdf">
         </label>
       </fieldset>
-      <p id="sermonPostServiceAvailabilityHelp" class="prepare-dialog-description">Available means an operator reviewed a stable public HTTPS link with no sign-in details, query string, fragment, IP/private host, or nonstandard port; a recording must identify a file rather than a directory. SyncShow does not test whether the website is reachable. A temporary or signed link may be saved only while this record remains Draft and will not count as Ready for Community. Leaving a Waiting recording URL blank keeps any locally preserved recording; it does not erase or upload that private file. Reviewed canonical sermon text can supply the revisit content without this external document link.</p>
+      <p id="sermonPostServiceAvailabilityHelp" class="prepare-dialog-description">Available means an operator reviewed a stable public HTTPS link with no sign-in details, query string, fragment, IP/private host, or nonstandard port; a recording must identify a file rather than a directory. libre.show does not test whether the website is reachable. A temporary or signed link may be saved only while this record remains Draft and will not count as Ready for Community. Leaving a Waiting recording URL blank keeps any locally preserved recording; it does not erase or upload that private file. Reviewed canonical sermon text can supply the revisit content without this external document link.</p>
       <p id="sermonPostServiceDialogAudience" class="prepare-dialog-description">Audience remains Private.</p>
       <p id="sermonPostServiceInheritedWarning" class="prepare-dialog-description" hidden></p>
       <p id="sermonPostServiceError" class="preflight-error" role="alert" hidden></p>
@@ -2034,7 +2034,7 @@
     <form id="buildNativeSermonSlidesForm">
       <p class="section-kicker">NATIVE SERMON SLIDES</p>
       <h2 id="buildNativeSermonSlidesTitle">Place reviewed sermon text on slides</h2>
-      <p id="buildNativeSermonSlidesDescription" class="prepare-dialog-description">Map every output to one exact canonical sermon body entry or Hidden. Then choose Exact paragraph, human-authored Condensed service text, or Hidden for every output in every used row. SyncShow never generates condensed wording or guesses by language or position. Reviewing changes nothing, and the sermon record stays unchanged.</p>
+      <p id="buildNativeSermonSlidesDescription" class="prepare-dialog-description">Map every output to one exact canonical sermon body entry or Hidden. Then choose Exact paragraph, human-authored Condensed service text, or Hidden for every output in every used row. libre.show never generates condensed wording or guesses by language or position. Reviewing changes nothing, and the sermon record stays unchanged.</p>
       <fieldset class="prepare-sermon-cue-mapping-fieldset" aria-describedby="buildNativeSermonSlidesMappingHelp">
         <legend>Exact output mapping</legend>
         <p id="buildNativeSermonSlidesMappingHelp">Every output requires a deliberate choice. Hidden outputs receive no text.</p>
@@ -2060,7 +2060,7 @@
           </select>
           <small>Inserted and updated rows become one ordered block. Untouched children keep their content, identity, hierarchy, and relative order.</small>
         </label>
-        <p class="prepare-sermon-cue-review-help">Every row and output starts Hidden. “Place this output in order” deliberately selects Exact paragraphs only for that mapped output; you can still change every decision. Condensed text is always written or explicitly copied by the operator—SyncShow never generates it. Update never chooses a target for you. Every unused canonical paragraph is sent as an explicit Skip decision.</p>
+        <p class="prepare-sermon-cue-review-help">Every row and output starts Hidden. “Place this output in order” deliberately selects Exact paragraphs only for that mapped output; you can still change every decision. Condensed text is always written or explicitly copied by the operator—libre.show never generates it. Update never chooses a target for you. Every unused canonical paragraph is sent as an explicit Skip decision.</p>
         <div id="buildNativeSermonSlidesRows" class="prepare-sermon-cue-rows" role="list" aria-label="Native sermon slide decisions"></div>
         <label class="prepare-sermon-body-confirmation prepare-sermon-cue-confirmation" for="buildNativeSermonSlidesConfirmed">
           <input id="buildNativeSermonSlidesConfirmed" type="checkbox">
@@ -2267,7 +2267,7 @@
     <form method="dialog">
       <p class="section-kicker">THIS WEEK’S SERMON</p>
       <h2 id="weeklySermonAnchorTitle">Choose the sermon section</h2>
-      <p id="weeklySermonAnchorDescription" class="prepare-dialog-description">This service has more than one sermon section. Choose the exact section you want to set up; SyncShow will not guess or change either one.</p>
+      <p id="weeklySermonAnchorDescription" class="prepare-dialog-description">This service has more than one sermon section. Choose the exact section you want to set up; libre.show will not guess or change either one.</p>
       <div id="weeklySermonAnchorChoices" class="prepare-weekly-sermon-choices" role="list" aria-label="Sermon sections"></div>
       <p id="weeklySermonAnchorError" class="preflight-error" role="alert" hidden></p>
       <div class="dialog-actions">
@@ -2420,7 +2420,7 @@
     <form id="currentServiceSongForm">
       <p class="section-kicker">CURRENT POWERPOINT SERVICE</p>
       <h2 id="currentServiceSongDialogTitle">Review a local song family</h2>
-      <p id="currentServiceSongDialogDescription" class="prepare-dialog-description">Capture the original song and, when present, one translation from the same or a different service presentation. SyncShow does not change the PowerPoint or share anything with Community.</p>
+      <p id="currentServiceSongDialogDescription" class="prepare-dialog-description">Capture the original song and, when present, one translation from the same or a different service presentation. libre.show does not change the PowerPoint or share anything with Community.</p>
 
       <section id="currentServiceSongCaptureStage" aria-labelledby="currentServiceSongMemberHeading">
         <div id="currentServiceSongFamilyTools" class="prepare-current-service-song-family-tools">
@@ -2536,7 +2536,7 @@
     <form id="currentServiceSongRangeForm">
       <p class="section-kicker">POWERPOINT → EDITABLE SERVICE</p>
       <h2 id="currentServiceSongRangeTitle">Replace a reviewed song range</h2>
-      <p id="currentServiceSongRangeDescription" class="prepare-dialog-description">SyncShow will compare one exact, untouched PowerPoint range with the reviewed local song family. The original presentations and the current Load/Show selection stay unchanged.</p>
+      <p id="currentServiceSongRangeDescription" class="prepare-dialog-description">libre.show will compare one exact, untouched PowerPoint range with the reviewed local song family. The original presentations and the current Load/Show selection stay unchanged.</p>
 
       <section id="currentServiceSongRangeMappingStage" aria-labelledby="currentServiceSongRangeMappingHeading">
         <div class="prepare-reviewed-song-range-heading">
@@ -2728,7 +2728,7 @@
       <input id="songCommunitySharingBasis" type="hidden" value="church-managed">
       <input id="songCommunitySharingEvidence" type="hidden" value="">
       <input id="songCommunitySharingValidUntil" type="hidden" value="">
-      <p id="songCommunitySharingReviewNote" class="prepare-song-sharing-review-note">The hosting church is responsible for its licenses and permissions. SyncShow does not require a license number or rights evidence.</p>
+      <p id="songCommunitySharingReviewNote" class="prepare-song-sharing-review-note">The hosting church is responsible for its licenses and permissions. libre.show does not require a license number or rights evidence.</p>
       <label class="prepare-check">
         <input id="songCommunitySharingConfirmed" type="checkbox" aria-describedby="songCommunitySharingFamilyInstructions songCommunitySharingReviewNote" required>
         <span>I reviewed the lyrics, translation links, and credits for every listed language and version, and I approve this exact family for the selected Community access.</span>
@@ -2782,7 +2782,7 @@
         <input id="songPublicLinkBasis" type="hidden" value="church-managed">
         <input id="songPublicLinkEvidence" type="hidden" value="">
         <input id="songPublicLinkValidUntil" type="hidden" value="">
-        <p id="songPublicLinkReviewNote" class="prepare-song-sharing-review-note">The hosting church is responsible for its licenses and permissions. SyncShow does not require a license number or rights evidence.</p>
+        <p id="songPublicLinkReviewNote" class="prepare-song-sharing-review-note">The hosting church is responsible for its licenses and permissions. libre.show does not require a license number or rights evidence.</p>
         <p id="songPublicLinkTimingHelp" class="prepare-field-help">You may optionally set an expiry for this public link.</p>
         <label class="prepare-check">
           <input id="songPublicLinkConfirmed" type="checkbox" aria-describedby="songPublicLinkFamilyInstructions songPublicLinkReviewNote" required>
@@ -2957,7 +2957,7 @@
 
       <section id="bibleAmbiguity" class="bible-ambiguity" aria-labelledby="bibleAmbiguityTitle" hidden>
         <h3 id="bibleAmbiguityTitle">Which book did you mean?</h3>
-        <p>Choose a book, then SyncShow will finish the lookup.</p>
+        <p>Choose a book, then libre.show will finish the lookup.</p>
         <div id="bibleAmbiguityChoices" class="bible-ambiguity-choices" role="listbox" aria-label="Matching Bible books"></div>
       </section>
 
@@ -3034,11 +3034,11 @@
           <option value="" selected disabled>Looking for trusted networks…</option>
         </select>
       </label>
-      <p id="remoteNetworkHelp" class="remote-network-help">Phones must use this same Wi-Fi or wired network. SyncShow does not open Remote to the internet.</p>
+      <p id="remoteNetworkHelp" class="remote-network-help">Phones must use this same Wi-Fi or wired network. libre.show does not open Remote to the internet.</p>
 
       <div class="remote-authority-note">
         <strong>Local control stays in charge.</strong>
-        <span>Only this SyncShow computer can turn Remote on or off or disconnect phones.</span>
+        <span>Only this libre.show computer can turn Remote on or off or disconnect phones.</span>
       </div>
 
       <div class="dialog-actions remote-dialog-actions">
@@ -3059,7 +3059,7 @@
 
       <div id="remotePairingCard" class="remote-pairing-card">
         <div class="remote-qr-wrap">
-          <img id="remotePairQr" alt="Scan to pair this phone with SyncShow Remote">
+          <img id="remotePairQr" alt="Scan to pair this phone with libre.show Remote">
         </div>
         <div class="remote-pair-copy">
           <p class="section-kicker">PAIR A PHONE</p>

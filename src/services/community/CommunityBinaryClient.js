@@ -518,7 +518,7 @@ class CommunityBinaryClient {
       }
       fail(
         'NETWORK_ERROR',
-        'SyncShow could not reach Community for the sermon-recording upload.',
+        'libre.show could not reach Community for the sermon-recording upload.',
         {
           retryable: true,
           cause: error?.code || error?.name || 'network-error'

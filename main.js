@@ -16,6 +16,11 @@ const os = require('os');
 const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
+
+// The app is called libre.show (it was SyncShow), but its saved services, settings, church connection
+// and caches stay in the folder every version has used, named after package.json's "name" (sync-show),
+// so updating keeps everything. Pinned here so a later name change cannot move it. Set before anything reads it.
+app.setPath('userData', path.join(app.getPath('appData'), 'sync-show'));
 const QRCode = require('qrcode');
 const { TranslationProjection } = require('./src/services/translation/TranslationProjection');
 const { TranslationScreens } = require('./src/services/translation/TranslationScreens');
@@ -577,7 +582,7 @@ function requireControlSender(event) {
     || event.sender !== controlWindow.webContents
     || event.senderFrame !== event.sender.mainFrame
     || event.senderFrame?.url !== controlRendererUrl) {
-    throw new Error('This operation is only available from the SyncShow control window');
+    throw new Error('This operation is only available from the libre.show control window');
   }
 }
 
@@ -657,7 +662,7 @@ function requireApprovedPresentationFile(filePath) {
   if (!approvedPresentationPaths.has(canonicalPath)) {
     failMainOperation(
       'UNAPPROVED_PRESENTATION_PATH',
-      'Choose this presentation in SyncShow before loading it.'
+      'Choose this presentation in libre.show before loading it.'
     );
   }
   return canonicalPath;
@@ -725,7 +730,7 @@ function authorizeServiceFolderChange(previousFolder, nextFolder) {
   if (!approvedServiceFolders.has(nextPath)) {
     failMainOperation(
       'UNAPPROVED_SERVICE_FOLDER',
-      'Choose the service folder with SyncShow’s folder picker before saving it.'
+      'Choose the service folder with libre.show’s folder picker before saving it.'
     );
   }
 }
@@ -960,7 +965,7 @@ async function preflightServiceFolderScan(folderPath) {
     } catch (error) {
       failMainOperation(
         'FOLDER_UNAVAILABLE',
-        `SyncShow cannot read the service folder: ${error.message}`,
+        `libre.show cannot read the service folder: ${error.message}`,
         { cause: error.code || null }
       );
     }
@@ -1137,7 +1142,7 @@ function grantPinnedPresentationPaths(manifest) {
     }
     const pinnedPath = requirePresentationFile(input.pinnedPath);
     if (!isPathInside(serviceSetRoot, pinnedPath)) {
-      failMainOperation('INVALID_PINNED_SET', 'A saved service input escaped SyncShow’s snapshot folder.');
+      failMainOperation('INVALID_PINNED_SET', 'A saved service input escaped libre.show’s snapshot folder.');
     }
     grantPresentationPath(pinnedPath, {
       kind: 'pinned-service-set',
@@ -1909,7 +1914,7 @@ async function matchingSavedRehearsalReceipt(evidence) {
     }
     failMainOperation(
       error?.code || 'SHOW_REHEARSAL_RECEIPT_UNAVAILABLE',
-      'SyncShow could not inspect the private volunteer-readiness receipt safely.',
+      'libre.show could not inspect the private volunteer-readiness receipt safely.',
       { causeCode: error?.code || null }
     );
   }
@@ -2197,7 +2202,7 @@ function readShowRuntimeState() {
     navigationPending: Boolean(outputRecovery) || activeLiveCueNavigation !== null
       || liveCueTransitionCoordinator?.isPending() === true,
     phase: hasActiveShow ? outputLifecyclePhase : 'idle',
-    profileName: activeVenueProfile?.name || 'SyncShow',
+    profileName: activeVenueProfile?.name || 'libre.show',
     currentSlide: appState.currentSlide,
     totalSlides: hasActiveShow ? appState.totalSlides : 0,
     currentCue: hasActiveShow ? buildShowCue(appState.currentSlide) : null,
@@ -2524,7 +2529,7 @@ async function createRemotePairing({
       failMainOperation('PAIRING_CANCELLED', 'Phone pairing was closed before the code was ready.');
     }
     closeRemotePairing();
-    failMainOperation('PAIRING_QR_FAILED', 'SyncShow could not create the phone pairing code.');
+    failMainOperation('PAIRING_QR_FAILED', 'libre.show could not create the phone pairing code.');
   }
 
   const latestStatus = remoteServer.getStatus();
@@ -2940,7 +2945,7 @@ async function buildSupportDiagnostics() {
 }
 
 function getPrepareServices() {
-  if (!app.isReady()) throw new Error('Prepare storage is not available before SyncShow is ready.');
+  if (!app.isReady()) throw new Error('Prepare storage is not available before libre.show is ready.');
   const userDataPath = app.getPath('userData');
   if (!serviceProjectStore) {
     serviceProjectStore = new ServiceProjectStore({
@@ -3088,7 +3093,7 @@ function failSermonSourceRetentionOperation(error, action) {
   }
   failMainOperation(
     'SERMON_SOURCE_RETENTION_SAFETY_CHECK_FAILED',
-    'SyncShow could not prove that private sermon storage is safe to change. No files were removed.',
+    'libre.show could not prove that private sermon storage is safe to change. No files were removed.',
     { causeCode }
   );
 }
@@ -3226,7 +3231,7 @@ async function activateCurrentPreparedService(services, published) {
       setCurrentPreparedServiceRestore('corrupt');
       failMainOperation(
         'PREPARE_ACTIVATION_DURABILITY_UNCERTAIN',
-        'SyncShow could not confirm which prepared service will survive a restart. Do not close the app; choose Save & go to Load again after checking this computer’s storage.'
+        'libre.show could not confirm which prepared service will survive a restart. Do not close the app; choose Save & go to Load again after checking this computer’s storage.'
       );
     }
     throw error;
@@ -3309,7 +3314,7 @@ async function verifyCurrentPreparedServiceForStart() {
 
 async function getCommunityServices() {
   if (!app.isReady()) {
-    throw new Error('Community storage is not available before SyncShow is ready.');
+    throw new Error('Community storage is not available before libre.show is ready.');
   }
   if (!communityServicesPromise) {
     const communityStorageRoot = path.join(
@@ -3422,7 +3427,7 @@ function requireCommunityReconnectFor(error) {
   communityReconnectRequired = {
     code: error.code,
     message: error.code === 'CREDENTIAL_RECONNECT_REQUIRED'
-      ? 'This SyncShow update no longer uses the macOS login keychain for Community. Connect once with your Heritage Community admin account; no computer password is needed.'
+      ? 'This libre.show update no longer uses the macOS login keychain for Community. Connect once with your Heritage Community admin account; no computer password is needed.'
       : error.code === 'PERMISSION_DENIED'
       ? 'This Community account no longer has Community-editor permission. Connect again with a manager account.'
       : error.code === 'AUTHORIZATION_EXPIRED'
@@ -3548,7 +3553,7 @@ async function communityServicePlanContext({ refreshCapabilities = true } = {}) 
       'COMMUNITY_SERVICE_PLANS_UNAVAILABLE',
       granted
         ? 'This Community server no longer advertises service-plan access. Existing local services are unchanged.'
-        : 'This Community server does not currently offer service plans to SyncShow.'
+        : 'This Community server does not currently offer service plans to libre.show.'
     );
   }
   const { connectionStore, stateStore } = await getCommunityServices();
@@ -4681,7 +4686,7 @@ function communityAuthorizationScopes(discovery, {
   if (scopes.length < 1) {
     failMainOperation(
       'COMMUNITY_SYNC_UNAVAILABLE',
-      'This Community server has not advertised a SyncShow resource lane.'
+      'This Community server has not advertised a libre.show resource lane.'
     );
   }
   return scopes;
@@ -4698,13 +4703,13 @@ function communityCapabilityWarningMessage(grantedScopes, advertisedScopes) {
   const added = [...advertised].filter(scope => !granted.has(scope));
   const removed = [...granted].filter(scope => !advertised.has(scope));
   if (added.length > 0 && removed.length === 0) {
-    return 'This Community server now offers additional SyncShow resources. Connect again to approve them; currently approved resources remain available.';
+    return 'This Community server now offers additional libre.show resources. Connect again to approve them; currently approved resources remain available.';
   }
   if (removed.length > 0 && added.length === 0) {
-    return 'This Community server no longer advertises some previously approved SyncShow resources. Those lanes are disabled; remaining resources stay available.';
+    return 'This Community server no longer advertises some previously approved libre.show resources. Those lanes are disabled; remaining resources stay available.';
   }
   if (added.length > 0 || removed.length > 0) {
-    return 'This Community server changed its SyncShow resources. Removed lanes are disabled; connect again to approve newly offered lanes.';
+    return 'This Community server changed its libre.show resources. Removed lanes are disabled; connect again to approve newly offered lanes.';
   }
   return null;
 }
@@ -5485,7 +5490,7 @@ function communityDiscoveryIdentityError(connection, discovery) {
     || savedApiPath !== discoveredApiPath) {
     return {
       code: 'COMMUNITY_API_NAMESPACE_CHANGED',
-      message: 'The connected Community server moved its SyncShow API namespace. Connect this computer again before syncing any Community resources.'
+      message: 'The connected Community server moved its libre.show API namespace. Connect this computer again before syncing any Community resources.'
     };
   }
   return null;
@@ -6062,7 +6067,7 @@ function communityRemoteSongFamilyRevision(remote) {
     } catch (_error) {
       failMainOperation(
         'COMMUNITY_SONG_FAMILY_MISMATCH',
-        'Heritage Community returned a song document that SyncShow could not verify.'
+        'Heritage Community returned a song document that libre.show could not verify.'
       );
     }
     if (song.id !== document.id) {
@@ -6121,7 +6126,7 @@ async function requireCommunitySongPublicLinkConnection({
     }
     failMainOperation(
       'SONG_PUBLIC_LINKS_UNAVAILABLE',
-      'This Heritage Community server has not enabled public song links for SyncShow.'
+      'This Heritage Community server has not enabled public song links for libre.show.'
     );
   }
   if (write && !connection.canWriteSongPublicLinks) {
@@ -7442,7 +7447,7 @@ async function pauseCommunitySermonMediaUploads() {
       operation.error = {
         code: 'REQUEST_CANCELLED',
         message:
-          'The private upload paused when SyncShow suspended or closed. Resume it explicitly.'
+          'The private upload paused when libre.show suspended or closed. Resume it explicitly.'
       };
       communitySermonMediaUploads.set(key, operation);
     }
@@ -7485,12 +7490,12 @@ function guardControlWindowClose(event) {
     event.preventDefault();
     dialog.showMessageBoxSync(controlWindow, {
       type: 'info',
-      buttons: ['Keep SyncShow Open'],
+      buttons: ['Keep libre.show Open'],
       defaultId: 0,
       cancelId: 0,
       noLink: true,
       message: 'Admin Settings are still saving',
-      detail: 'Wait for the venue profile to finish saving, then close SyncShow again.'
+      detail: 'Wait for the venue profile to finish saving, then close libre.show again.'
     });
     return;
   }
@@ -7688,7 +7693,7 @@ async function openCommunityPlannerWindow({ adjust = null, local = null } = {}) 
   if (!controlWindow || controlWindow.isDestroyed()) {
     failMainOperation(
       'COMMUNITY_PLANNER_UNAVAILABLE',
-      'The SyncShow window is not available for embedded Prepare.'
+      'The libre.show window is not available for embedded Prepare.'
     );
   }
   const planner = new WebContentsView({
@@ -7927,7 +7932,7 @@ function createControlWindow() {
       preload: path.join(__dirname, 'preload.js')
     },
     icon: path.join(__dirname, 'assets', 'icon.png'),
-    title: 'SyncShow',
+    title: 'libre.show',
     show: false
   });
 
@@ -8102,7 +8107,7 @@ async function openSermonRecordingPlayer({
     await reader.close().catch(() => {});
     failMainOperation(
       'SERMON_RECORDING_PLAYBACK_UNAVAILABLE',
-      'Private sermon recording playback is unavailable in this SyncShow session.'
+      'Private sermon recording playback is unavailable in this libre.show session.'
     );
   }
   requireCurrentSermonRecordingPlayback(playbackEpoch);
@@ -8505,7 +8510,7 @@ async function createTestOutputBackground(layout, sessionId) {
       : tile.rotation === 270 ? `translateY(${label.textWidth}px) rotate(270deg)` : 'none';
     return `<div style="left:${label.x - bounds.x}px;top:${label.y - bounds.y}px;width:${label.textWidth}px;height:${label.textHeight}px;transform-origin:0 0;transform:${transform}">${escape(tile.name)}</div>`;
   }).join('');
-  await win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(`<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>SyncShow · Test Output</title><style>html,body{margin:0;background:#000;overflow:hidden}div{position:absolute;color:#cbd5e1;font:14px/24px -apple-system,BlinkMacSystemFont,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style>${labels}`)}`);
+  await win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(`<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>libre.show · Test Output</title><style>html,body{margin:0;background:#000;overflow:hidden}div{position:absolute;color:#cbd5e1;font:14px/24px -apple-system,BlinkMacSystemFont,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style>${labels}`)}`);
   if (sessionId !== outputSessionId || win.isDestroyed()) throw new Error('Test Output was cancelled.');
   const currentTarget = screen.getAllDisplays().find(display => display.id === layout.target.id);
   if (!currentTarget || ['x', 'y', 'width', 'height'].some(key => currentTarget.bounds[key] !== bounds[key])) {
@@ -10992,7 +10997,7 @@ function requireExactPrepareKeys(value, allowedKeys, label) {
   if (unsupported.length > 0) {
     failMainOperation(
       'UNSUPPORTED_PREPARE_FIELDS',
-      `${label} contains fields SyncShow does not accept.`
+      `${label} contains fields libre.show does not accept.`
     );
   }
   return value;
@@ -11263,7 +11268,7 @@ async function writePortableExport(filePath, buffer) {
       || (!previous && current)) {
       failMainOperation(
         'EXPORT_TARGET_CHANGED',
-        'The selected export file changed while SyncShow was preparing it. Choose the location again.'
+        'The selected export file changed while libre.show was preparing it. Choose the location again.'
       );
     }
 
@@ -11553,7 +11558,7 @@ function failServiceSermonPacket(error) {
     PINNED_ASSET_CHANGED:
       'One current service presentation changed after it was pinned. Reload the service before creating the packet.',
     INVALID_PINNED_SET:
-      'The current service snapshot is not compatible with this SyncShow build.'
+      'The current service snapshot is not compatible with this libre.show build.'
   };
   failMainOperation(
     'SERVICE_SERMON_PACKET_UNAVAILABLE',
@@ -12132,7 +12137,7 @@ function failSermonSourceExtraction(error) {
     SNAPSHOT_NOT_FOUND: 'Saved sermon extraction evidence is incomplete on this computer.',
     SNAPSHOT_CORRUPT: 'Saved sermon extraction evidence failed its integrity check.',
     BINDING_INDEX_CORRUPT: 'The saved sermon extraction index failed its integrity check.',
-    BINDING_CONFLICT: 'This exact source and extractor produced different evidence. SyncShow preserved the earlier snapshot for review.',
+    BINDING_CONFLICT: 'This exact source and extractor produced different evidence. libre.show preserved the earlier snapshot for review.',
     SNAPSHOT_CAPACITY_REACHED: 'This computer has reached its private sermon extraction evidence limit.',
     REVIEW_INDEX_CORRUPT: 'The saved sermon extraction review index failed its integrity check.',
     REVIEW_EVIDENCE_CORRUPT: 'Saved reviewed extraction evidence could not be validated.',
@@ -14084,7 +14089,7 @@ function failCurrentServiceCompanion(error) {
     PINNED_ASSET_CHANGED:
       'One current PowerPoint presentation changed after it was loaded. Reload the service first.',
     INVALID_PINNED_SET:
-      'The current PowerPoint service snapshot is not compatible with this SyncShow build.'
+      'The current PowerPoint service snapshot is not compatible with this libre.show build.'
   };
   failMainOperation(
     'CURRENT_SERVICE_COMPANION_UNAVAILABLE',
@@ -16260,7 +16265,7 @@ function failCurrentServiceSongDraft(error) {
     INVALID_SERVICE_SET:
       'The current PowerPoint service snapshot is invalid.',
     INVALID_PINNED_SET:
-      'The current PowerPoint service snapshot is not compatible with this SyncShow build.',
+      'The current PowerPoint service snapshot is not compatible with this libre.show build.',
     PINNED_ASSET_UNAVAILABLE:
       'The selected PowerPoint presentation is no longer available in the local snapshot.',
     PINNED_ASSET_CHANGED:
@@ -18136,9 +18141,9 @@ ipcMain.handle('prepare:projects:export', async (event, request = {}) => {
     revisionId
   );
   const selected = await dialog.showSaveDialog(controlWindow, {
-    title: 'Export Portable SyncShow Service',
+    title: 'Export Portable libre.show Service',
     defaultPath: exported.fileName,
-    filters: [{ name: 'SyncShow service', extensions: ['syncshow-service'] }]
+    filters: [{ name: 'libre.show service', extensions: ['syncshow-service'] }]
   });
   if (selected.canceled || !selected.filePath) return null;
   const targetPath = selected.filePath.toLowerCase().endsWith('.syncshow-service')
@@ -18157,8 +18162,8 @@ ipcMain.handle('prepare:projects:export', async (event, request = {}) => {
 ipcMain.handle('prepare:projects:import', async (event) => {
   requireControlSender(event);
   const selected = await dialog.showOpenDialog(controlWindow, {
-    title: 'Import Portable SyncShow Service',
-    filters: [{ name: 'SyncShow service', extensions: ['syncshow-service'] }],
+    title: 'Import Portable libre.show Service',
+    filters: [{ name: 'libre.show service', extensions: ['syncshow-service'] }],
     properties: ['openFile']
   });
   if (selected.canceled || selected.filePaths.length === 0) return null;
@@ -19946,7 +19951,7 @@ ipcMain.handle('community:connectStart', async (event, request = {}) => {
       requestedScopes = communityAuthorizationScopes(discovery);
       authorization = await client.startDeviceAuthorization({
         email,
-        deviceName: `SyncShow on ${os.hostname()}`.slice(0, 120),
+        deviceName: `libre.show on ${os.hostname()}`.slice(0, 120),
         scopes: requestedScopes,
         signal: controller.signal
       });
@@ -20057,7 +20062,7 @@ ipcMain.handle('community:connectPoll', async (event, request = {}) => {
       }).catch(() => {});
       failMainOperation(
         'COMMUNITY_SCOPE_UNAVAILABLE',
-        'The approved Community account did not grant every advertised SyncShow resource scope.'
+        'The approved Community account did not grant every advertised libre.show resource scope.'
       );
     }
     const grantedScopes = grant.scopes.filter(scope => requestedScopes.includes(scope));
@@ -20125,7 +20130,7 @@ ipcMain.handle('community:connectPoll', async (event, request = {}) => {
       await stateStore.removeConnectionState(previousConnection.id);
     }
     communityConnectionWarning = previousCredentialUnavailable
-      ? 'The previous Community approval could not be revoked automatically. Revoke the older SyncShow connection from Community admin.'
+      ? 'The previous Community approval could not be revoked automatically. Revoke the older libre.show connection from Community admin.'
       : null;
     if (previousConnection
       && !previousCredentialUnavailable
@@ -20134,10 +20139,10 @@ ipcMain.handle('community:connectPoll', async (event, request = {}) => {
         const revoked = await communityClientForConnection(previousConnection)
           .revokeAccessToken({ accessToken: previousConnection.accessToken });
         if (revoked.revoked !== true) {
-          communityConnectionWarning = 'The previous Community approval could not be revoked automatically. Revoke the older SyncShow connection from Community admin.';
+          communityConnectionWarning = 'The previous Community approval could not be revoked automatically. Revoke the older libre.show connection from Community admin.';
         }
       } catch (error) {
-        communityConnectionWarning = 'The previous Community approval could not be revoked automatically. Revoke the older SyncShow connection from Community admin.';
+        communityConnectionWarning = 'The previous Community approval could not be revoked automatically. Revoke the older libre.show connection from Community admin.';
         console.warn('[Community] Previous approval revocation was not confirmed:', error.message);
       }
     }
@@ -20268,7 +20273,7 @@ ipcMain.handle('community:disconnect', async (event) => {
     communityCapabilityWarning = null;
     communityConnectionWarning = remoteRevoked
       ? null
-      : 'This computer disconnected locally, but remote revocation could not be confirmed. Revoke the old SyncShow connection from Community admin.';
+      : 'This computer disconnected locally, but remote revocation could not be confirmed. Revoke the old libre.show connection from Community admin.';
     await notifyCommunityStatusChanged();
     return {
       disconnected: true,
@@ -20698,7 +20703,7 @@ ipcMain.handle('community:songs:listPublicLinks', async (event, request = {}) =>
     if (hasMore) {
       failMainOperation(
         'PUBLIC_LINK_PAGE_LIMIT',
-        'This song has too many public links to review safely in SyncShow. Manage older links in Heritage Community admin.'
+        'This song has too many public links to review safely in libre.show. Manage older links in Heritage Community admin.'
       );
     }
     const projected = links.map(link => {
@@ -21553,7 +21558,7 @@ ipcMain.handle('community:songs:applySharingReview', async (event, request = {})
       if (summary.status === 'offline') {
         failMainOperation(
           'COMMUNITY_OFFLINE',
-          'The exact review was saved locally for recovery, but SyncShow did not receive a current Heritage Community confirmation. The local checkpoint is private; if the connection failed after submission, current server access is unknown. Reconnect and open Review and submit again.'
+          'The exact review was saved locally for recovery, but libre.show did not receive a current Heritage Community confirmation. The local checkpoint is private; if the connection failed after submission, current server access is unknown. Reconnect and open Review and submit again.'
         );
       }
       const queued = false;
@@ -21684,7 +21689,7 @@ ipcMain.handle('prepare:songs:list', async (event, request = {}) => {
       ? {
           source: 'song-family-transaction',
           message:
-            'SyncShow completed an interrupted reviewed song-family save before opening the library.'
+            'libre.show completed an interrupted reviewed song-family save before opening the library.'
         }
       : null
   };
@@ -21952,7 +21957,7 @@ async function beginCommunitySermonMediaApproval(reference) {
     }
     authorization = await client.startDeviceAuthorization({
       email: connection.account.email,
-      deviceName: `SyncShow private recording upload on ${os.hostname()}`
+      deviceName: `libre.show private recording upload on ${os.hostname()}`
         .slice(0, 120),
       scopes: requestedScopes,
       signal: controller.signal
@@ -23421,8 +23426,8 @@ ipcMain.handle('prepare:projects:attachSermonRecording', async (event, request =
     failMainOperation(
       'POST_SERVICE_PUBLICATION_LOCKED',
       sermonRead.sermon.publication.status === 'published'
-        ? 'Published sermon media cannot be revised here. If this computer loses the exact private copy, SyncShow can restore only the same verified recording.'
-        : 'Archived sermon media cannot be revised here. If this computer loses the exact private copy, SyncShow can restore only the same verified recording.'
+        ? 'Published sermon media cannot be revised here. If this computer loses the exact private copy, libre.show can restore only the same verified recording.'
+        : 'Archived sermon media cannot be revised here. If this computer loses the exact private copy, libre.show can restore only the same verified recording.'
     );
   }
 
@@ -24531,7 +24536,7 @@ ipcMain.handle('prepare:projects:applySermonExtraction', async (event, request =
   } catch (_error) {
     reviewPersistenceWarning = {
       code: 'SERMON_EXTRACTION_REVIEW_NOT_SAVED',
-      message: 'The sermon and service were saved, but the private extraction review record was not. This source may need review again after restarting SyncShow.'
+      message: 'The sermon and service were saved, but the private extraction review record was not. This source may need review again after restarting libre.show.'
     };
   }
   entry.appliedRevision = savedSermon.revision;
@@ -26711,7 +26716,7 @@ async function offerLegacyServiceFallback(error, selected, roleMapping, isCurren
     answer = await dialog.showMessageBox(controlWindow, {
     type: 'warning',
     title: 'Use PowerPoint fallback?',
-    message: 'This service could not be prepared in SyncShow format.',
+    message: 'This service could not be prepared in libre.show format.',
     detail: `${selected.project.title} · ${selected.project.serviceDate}\n\n${error.message}\n\nConvert this exact service into PowerPoints and load those instead? Slide text and images are preserved; long text may be smaller. Video playback cannot be converted. The service stays editable in Prepare.${copied ? '\n\nError details copied to the clipboard.' : ''}`,
     buttons: ['Convert and Load PowerPoints', 'Copy error details', 'Cancel'],
     defaultId: 0, cancelId: 2, noLink: true
@@ -26891,7 +26896,7 @@ ipcMain.handle('prepare:projects:publish', async (event, request = {}) => {
       setCurrentPreparedServiceRestore('corrupt', activationReceipt.pointer);
       failMainOperation(
         'PREPARE_PUBLISH_ROLLBACK_FAILED',
-        'Load changed while the service was being activated, and SyncShow could not confirm the previous restart selection. Do not close the app; review Load and prepare the intended service again.'
+        'Load changed while the service was being activated, and libre.show could not confirm the previous restart selection. Do not close the app; review Load and prepare the intended service again.'
       );
     });
     if (!rolledBack) {
@@ -27894,9 +27899,9 @@ ipcMain.handle('support:exportDiagnostics', async event => {
   requireControlSender(event);
   const diagnostics = await buildSupportDiagnostics();
   const selected = await dialog.showSaveDialog(controlWindow, {
-    title: 'Save SyncShow diagnostics',
+    title: 'Save libre.show diagnostics',
     defaultPath: path.join(app.getPath('documents'), diagnosticFileName()),
-    filters: [{ name: 'SyncShow diagnostic JSON', extensions: ['json'] }]
+    filters: [{ name: 'libre.show diagnostic JSON', extensions: ['json'] }]
   });
   if (selected.canceled || !selected.filePath) return { saved: false };
   const serialized = `${JSON.stringify(diagnostics, null, 2)}\n`;

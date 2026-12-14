@@ -265,7 +265,7 @@ jobs:
       - name: Verify native architecture
         shell: bash
         run: |
-          APP_EXECUTABLE="$(find dist -path '*/SyncShow.app/Contents/MacOS/SyncShow' -type f | head -n 1)"
+          APP_EXECUTABLE="$(find dist -path '*/libre.show.app/Contents/MacOS/libre.show' -type f | head -n 1)"
           SHARP_ADDON="$(find dist -path '*sharp-darwin-${{ matrix.arch }}*.node' -type f | head -n 1)"
           CANVAS_ADDON="$(find dist -path '*canvas-darwin-${{ matrix.arch }}*.node' -type f | head -n 1)"
           test -n "$APP_EXECUTABLE"
@@ -460,10 +460,10 @@ jobs:
             ${{ steps.notes.outputs.content }}
 
             ### Downloads
-            - **Windows**: `SyncShow Setup ${{ needs.check-version.outputs.version }}.exe`
-            - **macOS Apple Silicon**: `SyncShow-${{ needs.check-version.outputs.version }}-arm64.dmg`
-            - **macOS Intel**: `SyncShow-${{ needs.check-version.outputs.version }}-x64.dmg`
-            - **Linux**: `SyncShow-${{ needs.check-version.outputs.version }}.AppImage` or `.deb`
+            - **Windows**: `libre.show Setup ${{ needs.check-version.outputs.version }}.exe`
+            - **macOS Apple Silicon**: `libre.show-${{ needs.check-version.outputs.version }}-arm64.dmg`
+            - **macOS Intel**: `libre.show-${{ needs.check-version.outputs.version }}-x64.dmg`
+            - **Linux**: `libre.show-${{ needs.check-version.outputs.version }}.AppImage` or `.deb`
 
             ### Getting ready for church
             - Native Heritage Community services work without Office or LibreOffice.

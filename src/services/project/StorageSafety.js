@@ -314,7 +314,7 @@ async function withExclusiveFileLock(lockPath, operation, options = {}) {
         !mayReclaim
         || attempt > 0
       ) {
-        const conflict = new Error('This item is already being saved by another SyncShow process.');
+        const conflict = new Error('This item is already being saved by another libre.show process.');
         conflict.code = 'WRITE_LOCKED';
         throw conflict;
       }

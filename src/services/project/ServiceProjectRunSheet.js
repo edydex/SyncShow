@@ -72,7 +72,7 @@ function buildServiceRunSheet(rawProject) {
   if (project.workflowMode === POWERPOINT_COMPANION_WORKFLOW_MODE) {
     fail(
       'SERVICE_RUN_SHEET_NOT_NATIVE',
-      'A timed run sheet requires a native SyncShow service.'
+      'A timed run sheet requires a native libre.show service.'
     );
   }
   if (!project.planning) {

@@ -10,7 +10,7 @@
 
   const CLOSE_POWERPOINT_AND_RETRY_ACTION = 'close-powerpoint-and-retry';
 
-  function humanizeIpcError(error, fallback = 'SyncShow could not complete that action.') {
+  function humanizeIpcError(error, fallback = 'libre.show could not complete that action.') {
     let message = typeof error?.message === 'string' ? error.message.trim() : '';
     let previous;
 

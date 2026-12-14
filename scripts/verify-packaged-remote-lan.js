@@ -42,7 +42,7 @@ function resolvePackagedApp(rawAppPath) {
   if (typeof rawAppPath !== 'string' || rawAppPath.trim().length === 0) {
     fail(
       'APP_PATH_REQUIRED',
-      'Usage: node scripts/verify-packaged-remote-lan.js /absolute/path/SyncShow.app'
+      'Usage: node scripts/verify-packaged-remote-lan.js /absolute/path/libre.show.app'
     );
   }
 
@@ -609,7 +609,7 @@ async function main(argv = process.argv.slice(2)) {
   if (argv.length !== 1) {
     fail(
       'INVALID_ARGUMENTS',
-      'Usage: node scripts/verify-packaged-remote-lan.js /absolute/path/SyncShow.app'
+      'Usage: node scripts/verify-packaged-remote-lan.js /absolute/path/libre.show.app'
     );
   }
   const paths = resolvePackagedApp(argv[0]);

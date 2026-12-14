@@ -84,7 +84,7 @@
     const response = await fetch(url, { method: body ? 'POST' : 'GET', credentials: 'same-origin', cache: 'no-store',
       signal: AbortSignal.timeout(8000), ...(body ? { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}) });
     const value = await response.json();
-    if (!response.ok) throw new Error(value.error?.message || value.message || (typeof value.error === 'string' ? value.error : 'SyncShow could not confirm this drawing.'));
+    if (!response.ok) throw new Error(value.error?.message || value.message || (typeof value.error === 'string' ? value.error : 'libre.show could not confirm this drawing.'));
     return value;
   }
   function clearDraft(keepTrail = false) {

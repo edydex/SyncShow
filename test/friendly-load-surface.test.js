@@ -113,7 +113,7 @@ test('Prepare opens the single planner supplied by Heritage Community', () => {
   assert.doesNotMatch(communityShell, /btnPrepareCommunitySettings/u);
   assert.doesNotMatch(communityShell, /btnPrepareGoToLoad/u);
   assert.match(communityShell, /same planner used by Heritage Community/);
-  assert.match(communityShell, /shown inside SyncShow/);
+  assert.match(communityShell, /shown inside libre\.show/);
   assertContainsId(communityShell, 'communityPlannerViewport');
   assert.match(preparePanel, /id="legacyPrepareShell"[^>]+hidden/,
     'the local offline tools stay a deliberate second Prepare mode');

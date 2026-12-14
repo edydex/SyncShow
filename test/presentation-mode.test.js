@@ -115,7 +115,7 @@ test('SyncShow Load requires a loaded native service even when cached PowerPoint
     const { read } = rendererFixture({ loadMode: 'syncshow', serviceHandoff: null, presentations: cached });
     const readiness = read();
     assert.equal(readiness.isReady, false);
-    assert.match(readiness.issues[0], /No SyncShow service is loaded/);
+    assert.match(readiness.issues[0], /No libre\.show service is loaded/);
     assert.equal(read(true).isReady, false, 'Test Output requires the selected service too');
   }
 });

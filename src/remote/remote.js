@@ -81,7 +81,7 @@ function initialize() {
 
   if (initialPairTicket !== null) {
     if (!initialPairTicket) {
-      showPairingView('That QR code is incomplete. Enter the six-digit code shown on the SyncShow computer.');
+      showPairingView('That QR code is incomplete. Enter the six-digit code shown on the libre.show computer.');
       return;
     }
     pairWithCredential({ ticket: initialPairTicket, automatic: true });
@@ -193,7 +193,7 @@ async function handlePairingSubmit(event) {
     return;
   }
   if (!/^\d{6}$/.test(code)) {
-    showPairingError('Enter all six digits from the SyncShow computer.');
+    showPairingError('Enter all six digits from the libre.show computer.');
     elements.pairCode.focus();
     return;
   }
@@ -221,7 +221,7 @@ async function pairWithCredential({ ticket, code, deviceName = loadDeviceName(),
       body
     });
     if (payload.ok !== true || payload.paired !== true || !payload.state) {
-      throw new ApiError('SyncShow did not confirm pairing.');
+      throw new ApiError('libre.show did not confirm pairing.');
     }
 
     client.paired = true;
@@ -255,19 +255,19 @@ async function restoreAuthenticatedSession() {
       showPairingView();
       return;
     }
-    showPairingView('This phone could not reach SyncShow. Check that it is on the same network, then try the code again.');
+    showPairingView('This phone could not reach libre.show. Check that it is on the same network, then try the code again.');
   }
 }
 
 function pairingErrorMessage(error) {
   if (error instanceof ApiError) {
-    if (error.status === 429) return 'Too many pairing attempts. Wait a moment, create a new code on SyncShow, and try again.';
+    if (error.status === 429) return 'Too many pairing attempts. Wait a moment, create a new code on libre.show, and try again.';
     if (error.status === 401 || error.status === 403 || error.status === 410) {
-      return 'That pairing code is invalid, expired, or already used. Create a new code on the SyncShow computer.';
+      return 'That pairing code is invalid, expired, or already used. Create a new code on the libre.show computer.';
     }
-    return error.message || 'This phone could not pair with SyncShow.';
+    return error.message || 'This phone could not pair with libre.show.';
   }
-  return 'This phone could not reach SyncShow. Check the network and try again.';
+  return 'This phone could not reach libre.show. Check the network and try again.';
 }
 
 async function requestJson(url, { method = 'GET', body = null, timeoutMs = 8000 } = {}) {
@@ -297,13 +297,13 @@ async function requestJson(url, { method = 'GET', body = null, timeoutMs = 8000 
 
     if (!response.ok || !payload || typeof payload !== 'object') {
       const message = payload?.error?.message
-        || (response.ok ? 'SyncShow returned an unreadable response.' : `SyncShow rejected the request (${response.status}).`);
+        || (response.ok ? 'libre.show returned an unreadable response.' : `libre.show rejected the request (${response.status}).`);
       throw new ApiError(message, response.status, payload);
     }
     return payload;
   } catch (error) {
     if (error?.name === 'AbortError') {
-      throw new ApiError('SyncShow did not respond in time.');
+      throw new ApiError('libre.show did not respond in time.');
     }
     throw error;
   } finally {
@@ -338,14 +338,14 @@ function startLiveUpdates() {
       clearStatePoll();
       setConnection('connected', 'Connected');
     } catch (_error) {
-      showCommandError('SyncShow sent an unreadable state update. Refreshing safely.');
+      showCommandError('libre.show sent an unreadable state update. Refreshing safely.');
       scheduleStatePoll(0);
     }
   });
   eventSource.addEventListener('error', () => {
     if (eventSource !== client.eventSource || !client.paired) return;
     if (client.reconnectStartedAt === null) client.reconnectStartedAt = Date.now();
-    setConnection('reconnecting', 'Reconnecting', 'Trying to reconnect. Controls are paused, and no action will be sent until SyncShow confirms the connection.');
+    setConnection('reconnecting', 'Reconnecting', 'Trying to reconnect. Controls are paused, and no action will be sent until libre.show confirms the connection.');
     renderCommandAvailability();
     scheduleStatePoll(900);
   });
@@ -391,7 +391,7 @@ async function refreshState({ quiet = false } = {}) {
       endRemoteAccess(error.message);
       return false;
     }
-    setConnection('reconnecting', 'Reconnecting', 'This phone cannot reach SyncShow right now. Local Show control continues normally.');
+    setConnection('reconnecting', 'Reconnecting', 'This phone cannot reach libre.show right now. Local Show control continues normally.');
     if (!quiet) showCommandError('Could not refresh Show state. No command was sent.');
     return false;
   }
@@ -413,7 +413,7 @@ function applyStatePayload(payload, { allowNewSession = false } = {}) {
     && state.outputSessionId !== client.outputSessionId
     && !allowNewSession
   ) {
-    endRemoteAccess('The SyncShow computer opened a different Show. Pair again to control it.');
+    endRemoteAccess('The libre.show computer opened a different Show. Pair again to control it.');
     return;
   }
 
@@ -570,8 +570,8 @@ function renderMode(state) {
   const copy = {
     live: ['●', 'Outputs are live', 'Remote actions apply to the current Show.'],
     cleared: ['■', 'Outputs are black', 'The current cue is staged. Show / Restore will reveal it.'],
-    hidden: ['Ⅱ', 'Paused at the SyncShow computer', 'The local operator must restore outputs before phone control continues.'],
-    interrupted: ['!', 'Show interrupted', 'An output needs attention at the SyncShow computer.'],
+    hidden: ['Ⅱ', 'Paused at the libre.show computer', 'The local operator must restore outputs before phone control continues.'],
+    interrupted: ['!', 'Show interrupted', 'An output needs attention at the libre.show computer.'],
     idle: ['○', 'Show unavailable', 'Pair again after the local operator starts a Show.']
   }[state.phase];
   elements.showModeIcon.textContent = copy[0];
@@ -588,7 +588,7 @@ function renderCue(heading, numberElement, image, fallback, text, cue, current, 
     fallback.hidden = false;
     fallback.textContent = current ? 'Preview unavailable' : 'No next cue';
     text.textContent = current
-      ? 'SyncShow has not provided a current cue.'
+      ? 'libre.show has not provided a current cue.'
       : 'The current cue is the last cue in this Show.';
     return;
   }
@@ -631,7 +631,7 @@ function renderOutputHealth(outputs, phase) {
     elements.healthSummary.textContent = 'No output health';
     const empty = document.createElement('li');
     empty.className = 'output-health-item';
-    empty.textContent = 'SyncShow has not reported any outputs.';
+    empty.textContent = 'libre.show has not reported any outputs.';
     elements.outputHealthList.appendChild(empty);
     return;
   }
@@ -797,7 +797,7 @@ async function loadCueCatalogPages(outputSessionId, totalCues, generation) {
 
   while (offset !== null) {
     if (!cueCatalogLoadIsCurrent(outputSessionId, generation)) return false;
-    if (visitedOffsets.has(offset)) throw new ApiError('SyncShow returned a repeating cue page.');
+    if (visitedOffsets.has(offset)) throw new ApiError('libre.show returned a repeating cue page.');
     visitedOffsets.add(offset);
 
     const query = new URLSearchParams({
@@ -816,27 +816,27 @@ async function loadCueCatalogPages(outputSessionId, totalCues, generation) {
   }
 
   if (catalog.length !== totalCues) {
-    throw new ApiError(`SyncShow returned ${catalog.length} of ${totalCues} cues.`);
+    throw new ApiError(`libre.show returned ${catalog.length} of ${totalCues} cues.`);
   }
   return true;
 }
 
 function normalizeCueCatalogPage(payload, { outputSessionId, totalCues, offset }) {
   if (!payload || payload.ok !== true || payload.outputSessionId !== outputSessionId) {
-    throw new ApiError('SyncShow returned a cue list for a different Show.');
+    throw new ApiError('libre.show returned a cue list for a different Show.');
   }
   if (payload.totalCues !== totalCues || payload.offset !== offset || !Array.isArray(payload.cues)) {
-    throw new ApiError('SyncShow returned an inconsistent cue list.');
+    throw new ApiError('libre.show returned an inconsistent cue list.');
   }
   if (payload.cues.length > CUE_CATALOG_PAGE_SIZE) {
-    throw new ApiError('SyncShow returned too many cues in one page.');
+    throw new ApiError('libre.show returned too many cues in one page.');
   }
 
   const cues = payload.cues.map(normalizeCue);
-  if (cues.some(cue => !cue)) throw new ApiError('SyncShow returned an invalid cue.');
+  if (cues.some(cue => !cue)) throw new ApiError('libre.show returned an invalid cue.');
   for (let position = 0; position < cues.length; position += 1) {
     if (cues[position].index !== offset + position) {
-      throw new ApiError('SyncShow returned cues out of order.');
+      throw new ApiError('libre.show returned cues out of order.');
     }
   }
 
@@ -844,7 +844,7 @@ function normalizeCueCatalogPage(payload, { outputSessionId, totalCues, offset }
   const nextOffset = payload.nextOffset;
   if (nextOffset === null) {
     if (expectedNextOffset !== totalCues) {
-      throw new ApiError('SyncShow ended the cue list too early.');
+      throw new ApiError('libre.show ended the cue list too early.');
     }
   } else if (
     !Number.isSafeInteger(nextOffset)
@@ -852,7 +852,7 @@ function normalizeCueCatalogPage(payload, { outputSessionId, totalCues, offset }
     || nextOffset <= offset
     || nextOffset >= totalCues
   ) {
-    throw new ApiError('SyncShow returned an invalid next cue page.');
+    throw new ApiError('libre.show returned an invalid next cue page.');
   }
 
   return { cues, nextOffset };
@@ -860,7 +860,7 @@ function normalizeCueCatalogPage(payload, { outputSessionId, totalCues, offset }
 
 function cueCatalogErrorMessage(error) {
   if (error instanceof ApiError && error.status > 0) {
-    return error.message || 'SyncShow could not load the cue list.';
+    return error.message || 'libre.show could not load the cue list.';
   }
   return 'The cue list could not be loaded. Check the connection and try again.';
 }
@@ -1010,7 +1010,7 @@ async function sendCommand(command, label) {
   if (client.commandInFlight || !client.state || !client.paired) return false;
   if (!COMMAND_TYPES.has(command?.type)) return false;
   if (!validSequence(client.nextSequence)) {
-    showCommandError('SyncShow has not provided a safe command sequence. Refreshing state.');
+    showCommandError('libre.show has not provided a safe command sequence. Refreshing state.');
     await refreshState();
     return false;
   }
@@ -1042,7 +1042,7 @@ async function sendCommand(command, label) {
       timeoutMs: LIVE_COMMAND_TIMEOUT_MS
     });
     if (payload.accepted !== true && payload.duplicate !== true) {
-      throw new ApiError('SyncShow did not confirm this action.', 0, payload);
+      throw new ApiError('libre.show did not confirm this action.', 0, payload);
     }
     applyStatePayload(payload);
     if (!client.paired) return false;
@@ -1078,9 +1078,9 @@ async function sendCommand(command, label) {
 
 function commandErrorMessage(error) {
   if (error instanceof ApiError && error.status > 0) {
-    return error.message || 'SyncShow rejected this action. State was refreshed.';
+    return error.message || 'libre.show rejected this action. State was refreshed.';
   }
-  return 'SyncShow did not confirm this action. It was not resent; the current state is being refreshed.';
+  return 'libre.show did not confirm this action. It was not resent; the current state is being refreshed.';
 }
 
 function createCommandId() {
@@ -1180,7 +1180,7 @@ function endRemoteAccess(message = '') {
   elements.showView.hidden = true;
   elements.showEndedView.hidden = false;
   elements.showEndedMessage.textContent = message
-    || 'The local operator turned Remote off or opened a different Show. Scan the new QR code on the SyncShow computer to reconnect.';
+    || 'The local operator turned Remote off or opened a different Show. Scan the new QR code on the libre.show computer to reconnect.';
   setConnection('ended', 'Access ended');
   if (enteringView) {
     window.requestAnimationFrame(() => {

@@ -855,7 +855,7 @@ class LocalSermonMediaStore {
   async importFile(options = {}) {
     await this.initialize();
     if (typeof options.sourcePath !== 'string' || !path.isAbsolute(options.sourcePath)) {
-      fail('INVALID_MEDIA_PATH', 'Choose a sermon recording through SyncShow.');
+      fail('INVALID_MEDIA_PATH', 'Choose a sermon recording through libre.show.');
     }
     const sourcePath = path.resolve(options.sourcePath);
     const fileName = safeFileName(sourcePath);
@@ -897,7 +897,7 @@ class LocalSermonMediaStore {
   async restoreFile(options = {}) {
     await this.initialize();
     if (typeof options.sourcePath !== 'string' || !path.isAbsolute(options.sourcePath)) {
-      fail('INVALID_MEDIA_PATH', 'Choose a sermon recording through SyncShow.');
+      fail('INVALID_MEDIA_PATH', 'Choose a sermon recording through libre.show.');
     }
     const expectedMedia = normalizeExpectedMedia(
       options.expectedMedia,

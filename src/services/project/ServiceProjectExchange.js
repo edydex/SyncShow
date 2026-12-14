@@ -530,7 +530,7 @@ class ServiceProjectExchange {
       kind: BUNDLE_KIND,
       schemaVersion: BUNDLE_SCHEMA_VERSION,
       createdBy: {
-        application: 'SyncShow',
+        application: 'libre.show',
         version: this.appVersion
       },
       project: {

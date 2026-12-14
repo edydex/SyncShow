@@ -1,4 +1,6 @@
-# SyncShow - Synchronized Church Presentation System
+# libre.show - Synchronized Church Presentation System
+
+libre.show was called SyncShow until 2.2. The code keeps SyncShow names where other software depends on them: the `syncshow:` permissions and `SyncShow` sign-in with Heritage Community, `.syncshow-service` files, and the `sync-show` settings folder.
 
 A cross-platform desktop application for planning and running synchronized church services. Safe defaults still match the original Russian/English/Singers venue, while administrators can rename, add, remove, reorder, and map input and output roles for other churches. Native ServiceProjects, editable cues, and ShowPackages are the product direction; PowerPoint remains an optional legacy and emergency fallback.
 

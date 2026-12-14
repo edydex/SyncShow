@@ -136,7 +136,7 @@
         ? 'Both copies changed'
         : 'Confirm which service should continue';
       elements.conflictDescription.textContent = descriptions[review.kind]
-        || 'The two copies differ and SyncShow will not overwrite either one automatically.';
+        || 'The two copies differ and libre.show will not overwrite either one automatically.';
       elements.conflictLocal.textContent = [
         local.title || local.projectId || 'Local service',
         local.serviceDate ? friendlyDate(local.serviceDate) : '',

@@ -139,7 +139,7 @@ class TranslationOperatorWindow {
       await this.shutdown();
     }
     const win = new this.BrowserWindow({
-      title: 'SyncShow — Live translation', width: 1180, height: 840,
+      title: 'libre.show — Live translation', width: 1180, height: 840,
       minWidth: 760, minHeight: 600, parent, show: false, backgroundColor: '#0b1220',
       webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true,
         preload: path.join(__dirname, '../../renderer/translation-operator-preload.js'),

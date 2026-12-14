@@ -26,7 +26,7 @@
 
   function exact(value, required, label, optional = []) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
-      throw new Error(`SyncShow returned an invalid ${label}.`);
+      throw new Error(`libre.show returned an invalid ${label}.`);
     }
     const allowed = new Set([...required, ...optional]);
     const keys = Object.keys(value);
@@ -34,7 +34,7 @@
       required.some(key => !Object.prototype.hasOwnProperty.call(value, key))
       || keys.some(key => !allowed.has(key))
     ) {
-      throw new Error(`SyncShow returned unsupported ${label} details.`);
+      throw new Error(`libre.show returned unsupported ${label} details.`);
     }
   }
 
@@ -45,7 +45,7 @@
     { required = true, pattern = null, multiline = false } = {}
   ) {
     if (typeof value !== 'string') {
-      throw new Error(`SyncShow returned an invalid ${label}.`);
+      throw new Error(`libre.show returned an invalid ${label}.`);
     }
     const normalized = multiline
       ? value.replace(/\r\n?/gu, '\n').normalize('NFC')
@@ -59,7 +59,7 @@
       || controlPattern.test(normalized)
       || (pattern && !pattern.test(normalized))
     ) {
-      throw new Error(`SyncShow returned an invalid ${label}.`);
+      throw new Error(`libre.show returned an invalid ${label}.`);
     }
     return normalized;
   }
@@ -71,7 +71,7 @@
       || !Number.isFinite(Date.parse(normalized))
       || new Date(normalized).toISOString() !== normalized
     ) {
-      throw new Error(`SyncShow returned an invalid ${label}.`);
+      throw new Error(`libre.show returned an invalid ${label}.`);
     }
     return normalized;
   }
@@ -96,7 +96,7 @@
       || [...source].some(character => character.charCodeAt(0) > 0x7f)
     ) {
       throw new Error(
-        'SyncShow returned a non-canonical Community reconciliation receipt.'
+        'libre.show returned a non-canonical Community reconciliation receipt.'
       );
     }
     const rotateRight = (value, count) =>
@@ -264,7 +264,7 @@
       || !STATUSES.includes(value.status)
     ) {
       throw new Error(
-        'SyncShow returned an invalid Community service-plan summary.'
+        'libre.show returned an invalid Community service-plan summary.'
       );
     }
     return Object.freeze({
@@ -298,17 +298,17 @@
       || value.items.length > 50
       || typeof value.hasMore !== 'boolean'
     ) {
-      throw new Error('SyncShow returned an invalid service-plan page.');
+      throw new Error('libre.show returned an invalid service-plan page.');
     }
     const items = value.items.map(summary);
     if (new Set(items.map(item => item.syncId)).size !== items.length) {
-      throw new Error('SyncShow returned duplicate service-plan summaries.');
+      throw new Error('libre.show returned duplicate service-plan summaries.');
     }
     const nextCursor = value.nextCursor === null
       ? null
       : text(value.nextCursor, 'service-plan cursor', 2048);
     if (value.hasMore !== (nextCursor !== null)) {
-      throw new Error('SyncShow returned an inconsistent service-plan cursor.');
+      throw new Error('libre.show returned an inconsistent service-plan cursor.');
     }
     return Object.freeze({
       connection: connection(value.connection),
@@ -343,7 +343,7 @@
         && value.end.verse < value.start.verse
       )
     ) {
-      throw new Error('SyncShow returned an invalid Scripture range.');
+      throw new Error('libre.show returned an invalid Scripture range.');
     }
     return Object.freeze({
       schemaVersion: 1,
@@ -396,7 +396,7 @@
               'expectedSyncVersion'
             ]
           : null;
-    if (!fields) throw new Error('SyncShow returned an unsupported plan entry.');
+    if (!fields) throw new Error('libre.show returned an unsupported plan entry.');
     exact(value, fields, 'Community service-plan entry');
     const result = {
       id: text(value.id, 'service-plan entry ID', 128, { pattern: ID }),
@@ -419,7 +419,7 @@
         !Number.isSafeInteger(value.expectedSyncVersion)
         || value.expectedSyncVersion < 1
       ) {
-        throw new Error('SyncShow returned an invalid resource version.');
+        throw new Error('libre.show returned an invalid resource version.');
       }
       result.syncId = text(value.syncId, 'resource sync ID', 128, {
         pattern: ID
@@ -449,7 +449,7 @@
       ? null
       : text(value.entryId, 'blocker entry ID', 128, { pattern: ID });
     if (entryId !== null && !entryIds.has(entryId)) {
-      throw new Error('SyncShow returned a blocker for an unknown entry.');
+      throw new Error('libre.show returned a blocker for an unknown entry.');
     }
     return Object.freeze({
       entryId,
@@ -547,7 +547,7 @@
       || existingProject
     ) {
       throw new Error(
-        'SyncShow returned inconsistent service-plan preparation authority.'
+        'libre.show returned inconsistent service-plan preparation authority.'
       );
     }
     const projected = preparationBlockerProjection({
@@ -563,7 +563,7 @@
       || projected.sermonCount !== value.sermonCount
     ) {
       throw new Error(
-        'SyncShow returned inconsistent service-plan preparation authority.'
+        'libre.show returned inconsistent service-plan preparation authority.'
       );
     }
     return Object.freeze({
@@ -632,7 +632,7 @@
       || value.changes.length > 50
       || typeof value.truncated !== 'boolean'
     ) {
-      throw new Error('SyncShow returned an invalid service-plan difference.');
+      throw new Error('libre.show returned an invalid service-plan difference.');
     }
     const changes = value.changes.map(change => {
       exact(
@@ -641,7 +641,7 @@
         'service-plan item difference'
       );
       if (!['added', 'removed', 'changed'].includes(change.change)) {
-        throw new Error('SyncShow returned an invalid item difference.');
+        throw new Error('libre.show returned an invalid item difference.');
       }
       return Object.freeze({
         itemId: text(change.itemId, 'difference item ID', 128, {
@@ -679,7 +679,7 @@
     );
     if (value.choice !== expectedChoice) {
       throw new Error(
-        'SyncShow returned an invalid service-plan reconciliation choice.'
+        'libre.show returned an invalid service-plan reconciliation choice.'
       );
     }
     return Object.freeze({
@@ -786,7 +786,7 @@
       || !Array.isArray(value.conflicts)
       || value.conflicts.length > 500
     ) {
-      throw new Error('SyncShow returned an invalid service-plan reconciliation.');
+      throw new Error('libre.show returned an invalid service-plan reconciliation.');
     }
     const baselineProjectionSha256 = optionalRevision(
       value.baselineProjectionSha256,
@@ -807,7 +807,7 @@
       )
     ) {
       throw new Error(
-        'SyncShow returned an inconsistent service-plan reconciliation.'
+        'libre.show returned an inconsistent service-plan reconciliation.'
       );
     }
     if (
@@ -838,7 +838,7 @@
           )
     ) {
       throw new Error(
-        'SyncShow returned an inconsistent service-plan reconciliation mode.'
+        'libre.show returned an inconsistent service-plan reconciliation mode.'
       );
     }
     return Object.freeze({
@@ -901,7 +901,7 @@
     );
     if (![1, 2].includes(value.servicePlan.plan.schemaVersion)) {
       throw new Error(
-        'SyncShow returned an unsupported Community service-plan document.'
+        'libre.show returned an unsupported Community service-plan document.'
       );
     }
     const schemaVersion = value.servicePlan.plan.schemaVersion;
@@ -921,13 +921,13 @@
       || value.servicePlan.plan.entries.length < 1
       || value.servicePlan.plan.entries.length > 500
     ) {
-      throw new Error('SyncShow returned an invalid Community service plan.');
+      throw new Error('libre.show returned an invalid Community service plan.');
     }
     const entries = value.servicePlan.plan.entries.map(item =>
       entry(item, schemaVersion));
     const entryIds = new Set(entries.map(item => item.id));
     if (entryIds.size !== entries.length) {
-      throw new Error('SyncShow returned duplicate service-plan entries.');
+      throw new Error('libre.show returned duplicate service-plan entries.');
     }
     if (schemaVersion === 2) {
       const entryById = new Map(
@@ -951,7 +951,7 @@
           || item.translationId !== item.translationId.toUpperCase()
         ) {
           throw new Error(
-            'SyncShow returned an invalid service-plan sermon reading.'
+            'libre.show returned an invalid service-plan sermon reading.'
           );
         }
         readingTargets.add(target.item.id);
@@ -990,7 +990,7 @@
       || value.proposal.blockers.length > 100
       || value.proposal.blockers.length > value.proposal.blockerCount
     ) {
-      throw new Error('SyncShow returned an inconsistent import proposal.');
+      throw new Error('libre.show returned an inconsistent import proposal.');
     }
     const blockers = value.proposal.blockers.map(item =>
       blocker(item, entryIds));
@@ -1027,7 +1027,7 @@
       proposalStatus !== 'newer-revision'
       && value.proposal.diff !== null
     ) {
-      throw new Error('SyncShow returned an unexpected plan difference.');
+      throw new Error('libre.show returned an unexpected plan difference.');
     }
     if (
       proposalStatus === 'newer-revision'
@@ -1041,7 +1041,7 @@
           )
     ) {
       throw new Error(
-        'SyncShow returned unexpected service-plan reconciliation details.'
+        'libre.show returned unexpected service-plan reconciliation details.'
       );
     }
 
@@ -1100,7 +1100,7 @@
           : proposal.blockerCount !== blockers.length
       )
     ) {
-      throw new Error('SyncShow returned inconsistent review authority.');
+      throw new Error('libre.show returned inconsistent review authority.');
     }
     const itemPreparation = preparation(value.preparation, {
       proposalStatus,
@@ -1179,7 +1179,7 @@
       || value.containers.length > 501
     ) {
       throw new Error(
-        'SyncShow returned an invalid Community reconciliation baseline.'
+        'libre.show returned an invalid Community reconciliation baseline.'
       );
     }
     exact(
@@ -1259,7 +1259,7 @@
       );
       if (itemKindByEntryKind[entryKind] !== itemKind) {
         throw new Error(
-          'SyncShow returned an inconsistent Community reconciliation baseline entry.'
+          'libre.show returned an inconsistent Community reconciliation baseline entry.'
         );
       }
       for (const hashKey of [
@@ -1291,7 +1291,7 @@
       || itemIds.size !== entries.length
     ) {
       throw new Error(
-        'SyncShow returned duplicate Community reconciliation baseline entries.'
+        'libre.show returned duplicate Community reconciliation baseline entries.'
       );
     }
     const groupItemIds = new Set(
@@ -1315,7 +1315,7 @@
           );
       if (parentItemId !== null && !groupItemIds.has(parentItemId)) {
         throw new Error(
-          'SyncShow returned an invalid Community reconciliation baseline container.'
+          'libre.show returned an invalid Community reconciliation baseline container.'
         );
       }
       if (
@@ -1323,7 +1323,7 @@
         || container.childItemIds.length > 500
       ) {
         throw new Error(
-          'SyncShow returned an invalid Community reconciliation baseline container.'
+          'libre.show returned an invalid Community reconciliation baseline container.'
         );
       }
       const childItemIds = container.childItemIds.map(
@@ -1341,7 +1341,7 @@
         || childItemIds.some(itemId => !itemIds.has(itemId))
       ) {
         throw new Error(
-          'SyncShow returned an invalid Community reconciliation baseline container.'
+          'libre.show returned an invalid Community reconciliation baseline container.'
         );
       }
       return { parentItemId, childItemIds };
@@ -1360,7 +1360,7 @@
       || placedItemIds.some(itemId => !itemIds.has(itemId))
     ) {
       throw new Error(
-        'SyncShow returned an inconsistent Community reconciliation baseline layout.'
+        'libre.show returned an inconsistent Community reconciliation baseline layout.'
       );
     }
   }
@@ -1408,7 +1408,7 @@
       )
     ) {
       throw new Error(
-        'SyncShow returned an inconsistent Community reconciliation receipt.'
+        'libre.show returned an inconsistent Community reconciliation receipt.'
       );
     }
     for (const field of [
@@ -1450,7 +1450,7 @@
         || !['keep-local', 'use-community'].includes(decision.choice)
       ) {
         throw new Error(
-          'SyncShow returned an invalid Community reconciliation receipt decision.'
+          'libre.show returned an invalid Community reconciliation receipt decision.'
         );
       }
       conflictIds.add(conflictId);
@@ -1463,12 +1463,12 @@
       )
     ) {
       throw new Error(
-        'SyncShow returned an invalid legacy reconciliation receipt.'
+        'libre.show returned an invalid legacy reconciliation receipt.'
       );
     }
     if (reconciliationReceiptSha256(value) !== value.receiptSha256) {
       throw new Error(
-        'SyncShow returned a Community reconciliation receipt with an invalid checksum.'
+        'libre.show returned a Community reconciliation receipt with an invalid checksum.'
       );
     }
   }
@@ -1501,7 +1501,7 @@
       || typeof value.readiness !== 'object'
       || Array.isArray(value.readiness)
     ) {
-      throw new Error('SyncShow returned an invalid service-plan import result.');
+      throw new Error('libre.show returned an invalid service-plan import result.');
     }
     exact(
       value.project,
@@ -1575,7 +1575,7 @@
       )
     ) {
       throw new Error(
-        'SyncShow returned inconsistent Community reconciliation metadata.'
+        'libre.show returned inconsistent Community reconciliation metadata.'
       );
     }
     if (planningSchemaVersion === 3) {
@@ -1600,7 +1600,7 @@
           || boundaryItemIds.length > 500
         ) {
           throw new Error(
-            'SyncShow returned invalid local collision boundaries.'
+            'libre.show returned invalid local collision boundaries.'
           );
         }
         const normalizedBoundaryItemIds =
@@ -1630,7 +1630,7 @@
             ))
         ) {
           throw new Error(
-            'SyncShow returned inconsistent local collision boundaries.'
+            'libre.show returned inconsistent local collision boundaries.'
           );
         }
       }
@@ -1660,7 +1660,7 @@
       ))
     ) {
       throw new Error(
-        'SyncShow returned a Planning project for a different Community revision.'
+        'libre.show returned a Planning project for a different Community revision.'
       );
     }
     return Object.freeze({
@@ -1716,7 +1716,7 @@
         !== review.proposal.reconciliation.candidateProjectionSha256
     ) {
       throw new Error(
-        'SyncShow returned an invalid service-plan reconciliation result.'
+        'libre.show returned an invalid service-plan reconciliation result.'
       );
     }
     const reconciliation = review.proposal.reconciliation;
@@ -1735,7 +1735,7 @@
         || !['keep-local', 'use-community'].includes(decision.choice))
     ) {
       throw new Error(
-        'SyncShow returned an unbound service-plan reconciliation receipt.'
+        'libre.show returned an unbound service-plan reconciliation receipt.'
       );
     }
     const normalized = normalizeImportResult({
@@ -1772,7 +1772,7 @@
         || decision.choice !== expectedDecisions[index].choice)
     ) {
       throw new Error(
-        'SyncShow returned an unbound service-plan reconciliation receipt.'
+        'libre.show returned an unbound service-plan reconciliation receipt.'
       );
     }
     return Object.freeze({

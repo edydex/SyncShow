@@ -195,7 +195,7 @@ async function copyPinnedInput({
     sourceHandle = await fs.open(sourcePath, SOURCE_OPEN_FLAGS);
     before = await sourceHandle.stat();
     if (!statMatchesScan(before, candidate)) {
-      fail('SOURCE_CHANGED', `${candidate.name} changed while SyncShow was loading it. Refresh the folder and try again.`, {
+      fail('SOURCE_CHANGED', `${candidate.name} changed while libre.show was loading it. Refresh the folder and try again.`, {
         roleId,
         sourcePath
       });
@@ -203,7 +203,7 @@ async function copyPinnedInput({
     // Re-resolve after opening to close the common replace-with-symlink race.
     const openedRealPath = await fs.realpath(sourcePath);
     if (!pathIsInside(folderPath, openedRealPath) || openedRealPath !== sourceRealPath) {
-      fail('SOURCE_CHANGED', `${candidate.name} changed while SyncShow was opening it. Refresh and try again.`, {
+      fail('SOURCE_CHANGED', `${candidate.name} changed while libre.show was opening it. Refresh and try again.`, {
         roleId,
         sourcePath
       });
@@ -397,7 +397,7 @@ function validatePinnedManifest(manifest, destinationRoot) {
         || !path.isAbsolute(manifest.source.locator)))
     || (remoteSource && manifest.source.locator !== null)
     || containsCredentialField(manifest.source)) {
-    fail('INVALID_PINNED_SET', 'The saved service snapshot is not compatible with this SyncShow build.');
+    fail('INVALID_PINNED_SET', 'The saved service snapshot is not compatible with this libre.show build.');
   }
 
   const assetsRoot = path.join(root, manifest.id, 'assets');

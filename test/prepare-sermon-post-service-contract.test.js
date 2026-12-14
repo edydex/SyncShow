@@ -275,7 +275,7 @@ test('post-service card and dialog keep local review before explicit Community s
   assert.match(dialog, /aria-labelledby="sermonPostServiceTitle"/);
   assert.match(dialog, /aria-describedby="sermonPostServiceDescription"/);
   assert.match(dialog, /<fieldset class="prepare-sermon-post-service-fieldset">/);
-  assert.match(dialog, /complete sermon text was already reviewed in SyncShow/);
+  assert.match(dialog, /complete sermon text was already reviewed in libre\.show/);
   assert.match(dialog, /Reviewed canonical sermon text can supply the revisit content/);
   assert.match(dialog, /Nothing is uploaded, published, or sent to Community/);
   assert.match(dialog, /stable public HTTPS link/);
@@ -288,7 +288,7 @@ test('post-service card and dialog keep local review before explicit Community s
     /temporary or signed link may be saved only while this record remains Draft/
   );
   assert.match(dialog, /will not count as Ready for Community/);
-  assert.match(dialog, /SyncShow does not test whether the website is reachable/);
+  assert.match(dialog, /libre\.show does not test whether the website is reachable/);
   assert.match(html, /<dt>Reviewed sermon text<\/dt>/);
   assert.match(html, /<dt>External notes \/ transcript<\/dt>/);
   assert.match(html, /Ready means this reviewed record can be saved to Community\. It does not publish/);

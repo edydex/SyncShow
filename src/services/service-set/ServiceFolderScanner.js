@@ -83,7 +83,7 @@ async function walkFolder(folderPath, {
     } catch (error) {
       if (error instanceof ServiceSetError) throw error;
       if (depth === 0) {
-        fail('FOLDER_UNAVAILABLE', `SyncShow cannot read the service folder: ${error.message}`, {
+        fail('FOLDER_UNAVAILABLE', `libre.show cannot read the service folder: ${error.message}`, {
           folderPath: rootPath,
           cause: error.code || null
         });
@@ -101,7 +101,7 @@ async function walkFolder(folderPath, {
       entries = await fs.readdir(currentRealPath, { withFileTypes: true });
     } catch (error) {
       if (depth === 0) {
-        fail('FOLDER_UNAVAILABLE', `SyncShow cannot read the service folder: ${error.message}`, {
+        fail('FOLDER_UNAVAILABLE', `libre.show cannot read the service folder: ${error.message}`, {
           folderPath: rootPath,
           cause: error.code || null
         });

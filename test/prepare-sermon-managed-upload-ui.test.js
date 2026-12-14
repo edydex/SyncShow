@@ -137,7 +137,7 @@ test('servers without the capability keep local playback and external links avai
     controllerSource,
     'renderSermonManagedUploadState'
   );
-  assert.match(render, /This SyncShow build cannot use managed upload/);
+  assert.match(render, /This libre\.show build cannot use managed upload/);
   assert.match(render, /Local playback and reviewed external recording links/);
   assert.match(render, /upload\.status/);
   assert.match(render, /upload\.canEnable/);

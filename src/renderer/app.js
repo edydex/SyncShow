@@ -1031,7 +1031,7 @@ function normalizeSermonStorageSummary(value) {
     || value.unreferencedBytes !== value.waitingBytes + value.eligibleBytes
     || (value.eligibleObjectCount === 0) !== (value.eligibleBytes === 0)
   ) {
-    throw new Error('SyncShow returned an invalid private sermon storage summary.');
+    throw new Error('libre.show returned an invalid private sermon storage summary.');
   }
   const startup = value.startupCleanup;
   const startupCleanup = startup && typeof startup === 'object'
@@ -1090,7 +1090,7 @@ function renderPrivateSermonStorage() {
       elements.sermonStorageStatus.dataset.kind = 'idle';
       elements.sermonStorageStatusTitle.textContent = 'Checking saved references';
       elements.sermonStorageStatusDetail.textContent =
-        'SyncShow is verifying private source objects and every saved sermon, service-plan, and extraction reference.';
+        'libre.show is verifying private source objects and every saved sermon, service-plan, and extraction reference.';
       elements.sermonStorageActionStatus.textContent =
         'This is a read-only check. No files are being removed.';
     } else if (storage.error) {
@@ -1145,7 +1145,7 @@ function renderPrivateSermonStorage() {
     elements.sermonStorageStatus.dataset.kind = 'attention';
     elements.sermonStorageStatusTitle.textContent = 'Removal is scheduled';
     elements.sermonStorageStatusDetail.textContent =
-      'Nothing was removed while SyncShow was open. The exact file set will be checked again during the next startup.';
+      'Nothing was removed while libre.show was open. The exact file set will be checked again during the next startup.';
     elements.sermonStorageActionStatus.textContent = storage.actionMessage;
     return;
   }
@@ -1201,7 +1201,7 @@ async function checkPrivateSermonStorage() {
     state.sermonStorage.summary = null;
     state.sermonStorage.error = operatorErrorMessage(
       error,
-      'SyncShow could not safely check private sermon storage. No files were removed.'
+      'libre.show could not safely check private sermon storage. No files were removed.'
     );
   } finally {
     state.sermonStorage.checking = false;
@@ -1227,7 +1227,7 @@ async function schedulePrivateSermonStorageCleanup() {
     summary.eligibleBytes
   );
   const confirmed = window.confirm(
-    `Schedule ${quantity} for removal after SyncShow restarts? Nothing will be removed now. On the next startup, SyncShow will recover pending work and recheck the exact file set before deleting anything.`
+    `Schedule ${quantity} for removal after libre.show restarts? Nothing will be removed now. On the next startup, libre.show will recover pending work and recheck the exact file set before deleting anything.`
   );
   if (!confirmed) return;
 
@@ -1248,11 +1248,11 @@ async function schedulePrivateSermonStorageCleanup() {
       || result.eligibleObjectCount !== summary.eligibleObjectCount
       || result.eligibleBytes !== summary.eligibleBytes
     ) {
-      throw new Error('SyncShow did not confirm the restart cleanup plan.');
+      throw new Error('libre.show did not confirm the restart cleanup plan.');
     }
     state.sermonStorage.scheduled = true;
     state.sermonStorage.actionMessage =
-      `${quantity} ${summary.eligibleObjectCount === 1 ? 'is' : 'are'} scheduled for the next startup. Nothing was removed while SyncShow remained open.`;
+      `${quantity} ${summary.eligibleObjectCount === 1 ? 'is' : 'are'} scheduled for the next startup. Nothing was removed while libre.show remained open.`;
   } catch (error) {
     state.sermonStorage.summary = null;
     state.sermonStorage.error = operatorErrorMessage(
@@ -1366,7 +1366,7 @@ function renderLoadLocalServices() {
   }
   if (state.loadLocalServices.items.length === 0) {
     elements.loadLocalServiceList.appendChild(
-      createElement('p', 'local-service-empty', 'No SyncShow services are saved here yet. Import a file or start in Prepare.')
+      createElement('p', 'local-service-empty', 'No libre.show services are saved here yet. Import a file or start in Prepare.')
     );
     return;
   }
@@ -1564,7 +1564,7 @@ async function loadLocalService(project, button) {
     });
     await refreshPublishedProject(result, { project, revisionId: project.revisionId });
   } catch (error) {
-    console.error('[Load] Saved SyncShow service could not be loaded:', error);
+    console.error('[Load] Saved libre.show service could not be loaded:', error);
     failNativeServiceLoad(`Could not load ${project.title || 'that service'}: ${operatorErrorMessage(
       error,
       'Review it in Prepare and try again.'
@@ -1824,9 +1824,9 @@ function setWorkflowStage(stage) {
   }
 
   const stageLabels = {
-    prepare: { title: 'SyncShow — Prepare', subtitle: 'Plan the service' },
-    load: { title: 'SyncShow — Load', subtitle: 'Load today’s service' },
-    show: { title: 'SyncShow — Show', subtitle: 'Control the live service' }
+    prepare: { title: 'libre.show — Prepare', subtitle: 'Plan the service' },
+    load: { title: 'libre.show — Load', subtitle: 'Load today’s service' },
+    show: { title: 'libre.show — Show', subtitle: 'Control the live service' }
   };
   document.title = stageLabels[stage].title;
   elements.appSubtitle.textContent = stageLabels[stage].subtitle;
@@ -2981,7 +2981,7 @@ function renderCommunitySettings() {
     badge.classList.add('attention');
     elements.communityConnectionStatus.dataset.kind = 'error';
     elements.communityConnectionStatusTitle.textContent = 'Community sync is not included in this build';
-    elements.communityConnectionStatusDetail.textContent = 'Install or open a newer SyncShow build to connect the shared Community library.';
+    elements.communityConnectionStatusDetail.textContent = 'Install or open a newer libre.show build to connect the shared Community library.';
     elements.communityConnectionHelp.textContent = 'Load and Show still work normally. No Community password, song, or sermon data is sent from this build.';
   } else if (connected) {
     badge.textContent = 'Connected';
@@ -3005,7 +3005,7 @@ function renderCommunitySettings() {
               ? 'This connection includes the shared sermon library. Song synchronization is not currently available.'
               : 'No currently approved Community library resource is available on this connection.');
     elements.communityConnectionHelp.textContent = canReadServiceDocuments
-      ? 'Use Open from Heritage Community in Load. SyncShow downloads the exact revision and replaces the current Load service only after its offline package is complete.'
+      ? 'Use Open from Heritage Community in Load. libre.show downloads the exact revision and replaces the current Load service only after its offline package is complete.'
       : canReadServicePlans
         ? 'Use Browse plans in Prepare to review and import a Community plan.'
         : canReadSongs && canReadSermons
@@ -3022,7 +3022,7 @@ function renderCommunitySettings() {
     elements.communityConnectionStatusTitle.textContent = 'Check the admin email';
     elements.communityConnectionStatusDetail.textContent = state.community.error
       || state.community.status?.message
-      || 'Open the approval link, approve this computer, and keep SyncShow open. This check stops automatically.';
+      || 'Open the approval link, approve this computer, and keep libre.show open. This check stops automatically.';
     elements.communityConnectionHelp.textContent = 'The approval link expires. Cancel this request if the wrong email or server was entered.';
   } else {
     badge.textContent = 'Not connected';
@@ -3034,7 +3034,7 @@ function renderCommunitySettings() {
     elements.communityConnectionStatusDetail.textContent = state.community.error
       || state.community.status?.message
       || 'Enter the server address and an admin email to connect the shared Community library.';
-    elements.communityConnectionHelp.textContent = 'Connecting emails an approval link to the Community admin account and remembers this computer. SyncShow never asks for the computer’s system password.';
+    elements.communityConnectionHelp.textContent = 'Connecting emails an approval link to the Community admin account and remembers this computer. libre.show never asks for the computer’s system password.';
   }
 
   const inputsDisabled = !available || connected || pending || busy;
@@ -3303,7 +3303,7 @@ function renderCommunityPrepare() {
   if (!available) {
     elements.communityPrepareStatus.dataset.kind = 'error';
     elements.communityPrepareStatus.textContent =
-      'This SyncShow build cannot open the shared Community planner.';
+      'This libre.show build cannot open the shared Community planner.';
   } else if (state.community.plannerLocalOnly && state.community.plannerOpen) {
     elements.communityPrepareStatus.textContent = 'Local presentation · saved on this computer';
   } else if (!connected) {
@@ -3481,7 +3481,7 @@ async function openCommunityPrepare() {
     );
     state.community.plannerOpen = result.opened === true;
     const destination = result.serverName || communityServerLabel();
-    setStatus(`${destination} Prepare is embedded in SyncShow`);
+    setStatus(`${destination} Prepare is embedded in libre.show`);
     scheduleCommunityPlannerLayout();
     return state.community.plannerOpen;
   } catch (error) {
@@ -3656,7 +3656,7 @@ async function startCommunityConnection(event) {
     serverUrl = normalizeCommunityServerAddress(elements.communityServerUrl.value);
     elements.communityServerUrl.value = serverUrl;
   } catch (_error) {
-    state.community.error = 'Enter a Community server address such as community.example.org. SyncShow adds https:// automatically.';
+    state.community.error = 'Enter a Community server address such as community.example.org. libre.show adds https:// automatically.';
     renderCommunitySettings();
     elements.communityServerUrl.focus();
     return;
@@ -3684,7 +3684,7 @@ async function startCommunityConnection(event) {
     }
     state.community.error = null;
     startCommunityAuthorizationPolling(authorizationId);
-    setStatus('Community approval email sent. Keep SyncShow open while the admin approves this computer.');
+    setStatus('Community approval email sent. Keep libre.show open while the admin approves this computer.');
   } catch (error) {
     stopCommunityAuthorizationPolling({ clearAuthorization: true });
     state.community.error = communityErrorMessage(error, 'The Community connection could not be started.');
@@ -4159,7 +4159,7 @@ async function scanLinkedServiceFolder({ reason = 'manual' } = {}) {
     }
     if (scan?.success === false) throw new Error(scan.error || scan.message || 'The service folder could not be scanned');
     if (!scan || !Array.isArray(scan.sets) || typeof scan.scanToken !== 'string') {
-      throw new Error('SyncShow received an incomplete service-folder scan');
+      throw new Error('libre.show received an incomplete service-folder scan');
     }
 
     state.serviceFolder.scan = scan;
@@ -4398,7 +4398,7 @@ function serviceSetWarnings(scan, selectedSet) {
   if (selectedSet.unavailableRoleIds?.length) {
     warnings.push({
       kind: 'warning',
-      text: `${selectedSet.unavailableRoleIds.map(roleId => getRoleLabel(roleId)).join(', ')} must finish downloading before SyncShow can make an offline copy.`
+      text: `${selectedSet.unavailableRoleIds.map(roleId => getRoleLabel(roleId)).join(', ')} must finish downloading before libre.show can make an offline copy.`
     });
     if (state.serviceFolder.current) {
       warnings.push({
@@ -4411,8 +4411,8 @@ function serviceSetWarnings(scan, selectedSet) {
     warnings.push({
       kind: 'info',
       text: state.serviceFolder.current
-        ? 'The folder changed after these results were found. SyncShow is rechecking it; the saved service remains available.'
-        : 'The folder changed after these results were found. Wait for SyncShow to finish rechecking before loading.'
+        ? 'The folder changed after these results were found. libre.show is rechecking it; the saved service remains available.'
+        : 'The folder changed after these results were found. Wait for libre.show to finish rechecking before loading.'
     });
   }
 
@@ -4420,7 +4420,7 @@ function serviceSetWarnings(scan, selectedSet) {
     if (warning.code === 'MULTIPLE_ROLE_FILES') {
       warnings.push({
         kind: 'info',
-        text: `More than one ${getRoleLabel(warning.roleId)} file matched. SyncShow will use ${warning.selected}.`
+        text: `More than one ${getRoleLabel(warning.roleId)} file matched. libre.show will use ${warning.selected}.`
       });
     }
     if (warning.code === 'AMBIGUOUS_ROLE_FILES') {
@@ -4519,7 +4519,7 @@ function renderServiceFolder() {
       current ? 'ready' : '',
       current
         ? `${formatServiceDate(current.serviceDate)} is saved locally. Link the shared folder to check for newer files.`
-        : 'Connect a source once, then SyncShow will populate the volunteer Load cards automatically.'
+        : 'Connect a source once, then libre.show will populate the volunteer Load cards automatically.'
     );
     elements.serviceSetResults.hidden = !current;
     elements.serviceSetChoiceRow.hidden = true;
@@ -4661,7 +4661,7 @@ async function loadSelectedServiceSet() {
       });
     if (manifest?.success === false) throw new Error(manifest.error || manifest.message || 'The service could not be saved locally');
     if (!manifest?.inputs || typeof manifest.inputs !== 'object') {
-      throw new Error('SyncShow did not receive the saved service files');
+      throw new Error('libre.show did not receive the saved service files');
     }
     const activeRoles = getDeckRoles();
     const orderedInputs = activeRoles
@@ -4994,7 +4994,7 @@ function renderInputCards() {
       const displayName = presentation.displayPath || presentation.path;
       pathInput.value = presentation.prepared ? displayName : folderBaseName(displayName);
       pathInput.title = presentation.prepared
-        ? `${presentation.displayPath || 'Prepared service'} — built in SyncShow`
+        ? `${presentation.displayPath || 'Prepared service'} — built in libre.show`
         : presentation.offline
         ? `${presentation.displayPath || presentation.path} — saved locally`
         : presentation.path;
@@ -5004,7 +5004,7 @@ function renderInputCards() {
       updateConversionStatus(
         role.id,
         presentation.prepared
-          ? `✓ Ready · ${presentation.slideCount} slides · Prepared in SyncShow`
+          ? `✓ Ready · ${presentation.slideCount} slides · Prepared in libre.show`
           : presentation.source === 'folder' || presentation.offline
           ? `✓ Ready · ${presentation.slideCount} slides · Loaded automatically`
           : presentation.source === 'restored'
@@ -5267,7 +5267,7 @@ function renderOutputEditor() {
       warning.appendChild(createElement(
         'span',
         '',
-        'This imported route is not editable in this preview, so SyncShow will not guess how to run it.'
+        'This imported route is not editable in this preview, so libre.show will not guess how to run it.'
       ));
       const useDirect = createProfileAction(
         'use-direct-route',
@@ -5901,7 +5901,7 @@ async function retryPresentationConversion(language) {
     return false;
   }
 
-  setStatus(`Retrying ${getRoleLabel(language)}; SyncShow will leave PowerPoint untouched…`);
+  setStatus(`Retrying ${getRoleLabel(language)}; libre.show will leave PowerPoint untouched…`);
   return loadPresentationFile(language, request.filePath, request.options);
 }
 
@@ -6409,8 +6409,8 @@ function getReadinessState(testOutput = false) {
     .map(route => route.output);
   const issues = [];
   const nativeSourceIssue = state.loadMode === 'syncshow'
-    ? state.nativeLoadError || (state.nativeLoadBusy ? 'Loading the selected SyncShow service…'
-      : !state.serviceHandoff?.project ? 'No SyncShow service is loaded. Click Load service before starting.'
+    ? state.nativeLoadError || (state.nativeLoadBusy ? 'Loading the selected libre.show service…'
+      : !state.serviceHandoff?.project ? 'No libre.show service is loaded. Click Load service before starting.'
         : state.nativeRequestedServiceId && state.nativeRequestedServiceId !== state.serviceHandoff.project.id
           ? 'The selected service has not been loaded. Try loading it again.' : '')
     : '';
@@ -6542,7 +6542,7 @@ function renderReadiness(readiness) {
       elements.readinessTitle.textContent = 'Loading slideshows';
       elements.readinessSummary.textContent = 'Click Start Show or Test Output. It will continue when loading finishes.';
     } else if (readiness.nativeSourceIssue) {
-      elements.readinessTitle.textContent = state.nativeLoadError ? 'The service did not load' : 'Load a SyncShow service';
+      elements.readinessTitle.textContent = state.nativeLoadError ? 'The service did not load' : 'Load a libre.show service';
       elements.readinessSummary.textContent = readiness.nativeSourceIssue;
     } else if (!slideCountsMatch) {
       elements.readinessTitle.textContent = 'Slideshows do not match';
@@ -7798,7 +7798,7 @@ async function refreshRemoteBindings() {
     state.remote.bindings = Array.isArray(bindings) ? bindings : [];
     renderRemoteBindingOptions();
   } catch (error) {
-    state.remote.error = remoteErrorMessage(error, 'SyncShow could not inspect the local networks.');
+    state.remote.error = remoteErrorMessage(error, 'libre.show could not inspect the local networks.');
   } finally {
     state.remote.busy = false;
     renderRemoteControl();
@@ -7914,7 +7914,7 @@ async function rotateRemotePairing() {
   try {
     handleRemoteStateChanged(await window.api.rotateRemotePairing());
   } catch (error) {
-    state.remote.error = remoteErrorMessage(error, 'SyncShow could not create a new pair code.');
+    state.remote.error = remoteErrorMessage(error, 'libre.show could not create a new pair code.');
   } finally {
     state.remote.busy = false;
     renderRemoteControl();
@@ -8034,7 +8034,7 @@ function renderRemoteControl() {
 
   const hasBindings = state.remote.bindings.length > 0;
   elements.remoteNetworkHelp.textContent = hasBindings
-    ? 'Phones must use this same trusted Wi-Fi or wired network. SyncShow never opens Remote to the internet.'
+    ? 'Phones must use this same trusted Wi-Fi or wired network. libre.show never opens Remote to the internet.'
     : 'No private Wi-Fi or wired network was found. Connect this computer to the same trusted network as the phone, then refresh.';
   elements.remoteInterfaceSelect.disabled = state.remote.busy || enabled || !hasBindings;
   elements.btnRefreshRemoteInterfaces.disabled = state.remote.busy || enabled;
@@ -8363,7 +8363,7 @@ async function savePostShowPlanningStatus(status, {
       || typeof result?.revisionId !== 'string'
       || !/^[a-f0-9]{64}$/u.test(result.revisionId)
     ) {
-      throw new Error('SyncShow did not confirm the saved post-service planning state.');
+      throw new Error('libre.show did not confirm the saved post-service planning state.');
     }
 
     state.postShowOutcome = {
@@ -8887,7 +8887,7 @@ function renderShowOutputState(showState = state.showState) {
 }
 
 function showOutputActionError(action, error) {
-  const message = operatorErrorMessage(error, 'SyncShow could not complete that live action.');
+  const message = operatorErrorMessage(error, 'libre.show could not complete that live action.');
   if (elements.showOutputState) {
     elements.showOutputState.hidden = false;
     elements.showOutputState.dataset.phase = 'error';

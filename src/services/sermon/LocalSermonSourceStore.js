@@ -607,7 +607,7 @@ async function validateSourceBuffer(buffer, sourceType) {
 
 async function readValidatedSourceFile(options = {}) {
   if (typeof options.sourcePath !== 'string' || !path.isAbsolute(options.sourcePath)) {
-    fail('INVALID_SOURCE_PATH', 'Choose a sermon source through SyncShow.');
+    fail('INVALID_SOURCE_PATH', 'Choose a sermon source through libre.show.');
   }
   const sourcePath = path.resolve(options.sourcePath);
   const sourceType = sourceTypeForPath(sourcePath);

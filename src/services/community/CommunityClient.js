@@ -1577,7 +1577,7 @@ class CommunityClient {
         }
         fail('REQUEST_CANCELLED', 'Community request was cancelled.');
       }
-      fail('NETWORK_ERROR', 'SyncShow could not reach the Community server.', {
+      fail('NETWORK_ERROR', 'libre.show could not reach the Community server.', {
         retryable: true,
         cause: error?.code || error?.name || 'network-error'
       });
@@ -1699,7 +1699,7 @@ class CommunityClient {
         }
         fail('REQUEST_CANCELLED', 'Community request was cancelled.');
       }
-      fail('NETWORK_ERROR', 'SyncShow could not reach the Community server.', {
+      fail('NETWORK_ERROR', 'libre.show could not reach the Community server.', {
         retryable: true,
         cause: error?.code || error?.name || 'network-error'
       });
@@ -1762,21 +1762,21 @@ class CommunityClient {
       && typeof integration === 'object'
       && !Array.isArray(integration);
     if (!integrationIsObject && !legacyCapability) {
-      fail('SYNC_UNSUPPORTED', 'This Heritage Community server does not support SyncShow.');
+      fail('SYNC_UNSUPPORTED', 'This Heritage Community server does not support libre.show.');
     }
     const configured = integrationIsObject ? integration : {};
     const schemaVersion = configured.schemaVersion === undefined
       ? 1
       : configured.schemaVersion;
     if (schemaVersion !== 1 && schemaVersion !== 2) {
-      fail('SYNC_UNSUPPORTED', 'This Community server uses an unsupported SyncShow protocol.');
+      fail('SYNC_UNSUPPORTED', 'This Community server uses an unsupported libre.show protocol.');
     }
     if (configured.deviceAuthorization === false
       || (schemaVersion === 2 && configured.deviceAuthorization !== true)) {
-      fail('SYNC_UNSUPPORTED', 'This Community server has not enabled SyncShow authorization.');
+      fail('SYNC_UNSUPPORTED', 'This Community server has not enabled libre.show authorization.');
     }
     if (schemaVersion === 1 && configured.songLibrary === false) {
-      fail('SYNC_UNSUPPORTED', 'This Community server has not enabled SyncShow song synchronization.');
+      fail('SYNC_UNSUPPORTED', 'This Community server has not enabled libre.show song synchronization.');
     }
     const apiBase = pinnedUrl(configured.apiBaseUrl, {
       origin: this.baseUrl.origin,
@@ -1871,7 +1871,7 @@ class CommunityClient {
       && !translationResource) {
       fail(
         'SYNC_UNSUPPORTED',
-        'This Community server has not enabled a supported SyncShow resource.'
+        'This Community server has not enabled a supported libre.show resource.'
       );
     }
     const songScopes = songResource?.scopes || [];
@@ -2243,8 +2243,8 @@ class CommunityClient {
       fail(
         'SERMON_SCOPE_UNAVAILABLE',
         requiredScope === 'syncshow:sermons:write'
-          ? 'This Community server no longer permits SyncShow to save sermons.'
-          : 'This Community server no longer permits SyncShow to read sermons.'
+          ? 'This Community server no longer permits libre.show to save sermons.'
+          : 'This Community server no longer permits libre.show to read sermons.'
       );
     }
     return resource;
@@ -2262,7 +2262,7 @@ class CommunityClient {
     if (!resource.scopes.includes('syncshow:sermon-publications:read')) {
       fail(
         'SERMON_PUBLICATION_SCOPE_UNAVAILABLE',
-        'This Community server no longer permits SyncShow to read sermon publications.'
+        'This Community server no longer permits libre.show to read sermon publications.'
       );
     }
     return resource;
@@ -2280,7 +2280,7 @@ class CommunityClient {
     if (!resource.scopes.includes('syncshow:service-plans:read')) {
       fail(
         'SERVICE_PLAN_SCOPE_UNAVAILABLE',
-        'This Community server no longer permits SyncShow to read service plans.'
+        'This Community server no longer permits libre.show to read service plans.'
       );
     }
     return resource;
@@ -2302,8 +2302,8 @@ class CommunityClient {
       fail(
         'SERVICE_DOCUMENT_SCOPE_UNAVAILABLE',
         requiredScope === 'syncshow:service-documents:write'
-          ? 'This Community server no longer permits SyncShow to save service documents.'
-          : 'This Community server no longer permits SyncShow to read service documents.'
+          ? 'This Community server no longer permits libre.show to save service documents.'
+          : 'This Community server no longer permits libre.show to read service documents.'
       );
     }
     return resource;
@@ -2325,8 +2325,8 @@ class CommunityClient {
       fail(
         'SONG_SCOPE_UNAVAILABLE',
         requiredScope === 'syncshow:songs:write'
-          ? 'This Community server no longer permits SyncShow to save songs.'
-          : 'This Community server no longer permits SyncShow to read songs.'
+          ? 'This Community server no longer permits libre.show to save songs.'
+          : 'This Community server no longer permits libre.show to read songs.'
       );
     }
     return resource;
@@ -2361,8 +2361,8 @@ class CommunityClient {
       fail(
         'SONG_PUBLIC_LINK_SCOPE_UNAVAILABLE',
         requiredScope === 'syncshow:song-public-links:write'
-          ? 'This Community server no longer permits SyncShow to manage song public links.'
-          : 'This Community server no longer permits SyncShow to read song public links.'
+          ? 'This Community server no longer permits libre.show to manage song public links.'
+          : 'This Community server no longer permits libre.show to read song public links.'
       );
     }
     return resource;

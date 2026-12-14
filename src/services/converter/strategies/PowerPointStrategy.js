@@ -211,7 +211,7 @@ class PowerPointStrategy extends BaseStrategy {
     if (processIds.length === 0) return;
 
     const error = new Error(
-      'PowerPoint is already running. SyncShow will not close or interrupt it.'
+      'PowerPoint is already running. libre.show will not close or interrupt it.'
     );
     error.code = POWERPOINT_IN_USE_CODE;
     error.processIds = processIds;
@@ -271,7 +271,7 @@ class PowerPointStrategy extends BaseStrategy {
                 reject,
                 new Error(
                   'PowerPoint conversion timed out after 5 minutes. ' +
-                  'Only the SyncShow PowerShell client was stopped; PowerPoint was left untouched.'
+                  'Only the libre.show PowerShell client was stopped; PowerPoint was left untouched.'
                 )
               );
               return;
@@ -283,7 +283,7 @@ class PowerPointStrategy extends BaseStrategy {
                 || detail.includes(POWERPOINT_OWNERSHIP_UNCERTAIN_MARKER);
               const conversionError = new Error(
                 powerPointInUse
-                  ? 'PowerPoint became active while SyncShow was preparing the conversion. SyncShow left it untouched.'
+                  ? 'PowerPoint became active while libre.show was preparing the conversion. libre.show left it untouched.'
                   : `PowerPoint conversion failed: ${detail}`
               );
               if (powerPointInUse) {
@@ -307,7 +307,7 @@ class PowerPointStrategy extends BaseStrategy {
               reject,
               new Error(
                 'PowerPoint conversion timed out after 5 minutes. ' +
-                'Only the SyncShow PowerShell client was stopped; PowerPoint was left untouched.'
+                'Only the libre.show PowerShell client was stopped; PowerPoint was left untouched.'
               )
             );
           }, 5000);
