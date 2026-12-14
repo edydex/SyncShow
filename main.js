@@ -18143,12 +18143,13 @@ ipcMain.handle('prepare:projects:export', async (event, request = {}) => {
   const selected = await dialog.showSaveDialog(controlWindow, {
     title: 'Export Portable libre.show Service',
     defaultPath: exported.fileName,
-    filters: [{ name: 'libre.show service', extensions: ['syncshow-service'] }]
+    filters: [{ name: 'libre.show service', extensions: ['libreshow'] }, { name: 'Older SyncShow service', extensions: ['syncshow-service'] }]
   });
   if (selected.canceled || !selected.filePath) return null;
-  const targetPath = selected.filePath.toLowerCase().endsWith('.syncshow-service')
+  const { BUNDLE_FILE_EXTENSIONS, LIBRESHOW_EXTENSION } = require('./src/services/project/ServiceProjectExchange');
+  const targetPath = BUNDLE_FILE_EXTENSIONS.some(extension => selected.filePath.toLowerCase().endsWith(`.${extension}`))
     ? selected.filePath
-    : `${selected.filePath}.syncshow-service`;
+    : `${selected.filePath}${LIBRESHOW_EXTENSION}`;
   const publishedPath = await writePortableExport(targetPath, exported.buffer);
   return {
     success: true,
@@ -18163,7 +18164,7 @@ ipcMain.handle('prepare:projects:import', async (event) => {
   requireControlSender(event);
   const selected = await dialog.showOpenDialog(controlWindow, {
     title: 'Import Portable libre.show Service',
-    filters: [{ name: 'libre.show service', extensions: ['syncshow-service'] }],
+    filters: [{ name: 'libre.show service', extensions: ['libreshow', 'syncshow-service'] }],
     properties: ['openFile']
   });
   if (selected.canceled || selected.filePaths.length === 0) return null;

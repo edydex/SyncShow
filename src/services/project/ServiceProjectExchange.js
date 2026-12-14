@@ -27,6 +27,10 @@ const {
 const BUNDLE_KIND = 'syncshow-service-project-bundle';
 const BUNDLE_SCHEMA_VERSION = 1;
 const BUNDLE_EXTENSION = '.syncshow-service';
+// libre.show saves .libreshow: the same bundle with the new name. Both open, so older files keep working,
+// and the libre.show web app exports and imports the same file.
+const LIBRESHOW_EXTENSION = '.libreshow';
+const BUNDLE_FILE_EXTENSIONS = Object.freeze(['libreshow', 'syncshow-service']);
 // JSZip and the project store currently materialize the archive plus verified
 // asset buffers in the Electron main process. Keep this conservative until the
 // exchange path is streaming so a valid file cannot multiply into >1 GiB RAM.
@@ -467,7 +471,7 @@ function suggestedFileName(project) {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 60) || 'service';
-  return `${project.serviceDate}-${slug}${BUNDLE_EXTENSION}`;
+  return `${project.serviceDate}-${slug}${LIBRESHOW_EXTENSION}`;
 }
 
 class ServiceProjectExchange {
@@ -712,6 +716,8 @@ class ServiceProjectExchange {
 
 module.exports = {
   BUNDLE_EXTENSION,
+  BUNDLE_FILE_EXTENSIONS,
+  LIBRESHOW_EXTENSION,
   BUNDLE_KIND,
   BUNDLE_SCHEMA_VERSION,
   MAX_BUNDLE_BYTES,
