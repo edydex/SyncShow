@@ -1,0 +1,4 @@
+node_modules/
+dist-show/
+dist-desktop/
+.wrangler/

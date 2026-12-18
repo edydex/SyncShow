@@ -1,4 +1,4 @@
-// Copied from libre.church src/show/merge.js by scripts/vendor-libre-show-ui.js. Do not edit here.
+// Copied from web/src/show/merge.js by scripts/vendor-libre-show-ui.js. Do not edit here.
 // Two people's changes to one service, combined. Each started from the same saved version (`base`):
 // what only one of them changed keeps that change, detail by detail; where both changed the same
 // words (or the same detail of the service) differently, one side is chosen for that slide.

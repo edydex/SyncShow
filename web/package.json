@@ -1,0 +1,32 @@
+{
+  "name": "libre-show-web",
+  "private": true,
+  "version": "0.1.0",
+  "description": "libre.show on the web, and the window of the libre.show desktop app (served by it from ../assets/libre-show-ui).",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --config vite.show.config.js",
+    "build": "vite build --config vite.show.config.js",
+    "build:desktop": "vite build --config vite.desktop.config.js",
+    "test": "vitest run",
+    "deploy": "npm run build && npx wrangler deploy --config wrangler.show.jsonc",
+    "build:show-core": "node scripts/build-show-core.mjs"
+  },
+  "dependencies": {
+    "jszip": "^3.10.2",
+    "pptxgenjs": "^4.0.1",
+    "qrcode-generator": "^1.4.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-router-dom": "^7.0.0"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
+    "@vitejs/plugin-react": "^5.0.0",
+    "happy-dom": "^20.10.6",
+    "vite": "^6.0.0",
+    "vitest": "^4.0.0"
+  }
+}

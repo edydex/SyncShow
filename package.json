@@ -10,7 +10,7 @@
     "dev": "electron . --dev",
     "dev:linux": "electron . --no-sandbox --dev",
     "check": "node scripts/check-js.js",
-    "test": "node --test",
+    "test": "node --test \"test/**/*.?(c|m)js\"",
     "test:live-cue-navigation-electron": "node scripts/verify-live-cue-navigation-electron.js",
     "test:native-electron-rehearsal": "node scripts/verify-native-weekly-electron-rehearsal.js",
     "test:screen-recognition-electron": "node scripts/verify-screen-recognition-electron.js",

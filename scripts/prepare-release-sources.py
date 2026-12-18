@@ -93,7 +93,7 @@ def obtain(record, cache):
         normalized = destination.with_suffix('.canonical')
         try:
             request = urllib.request.Request(record['url'], headers={
-                'User-Agent': 'SyncShow-source-distribution/2 (https://github.com/edydex/SyncShow)'
+                'User-Agent': 'SyncShow-source-distribution/2 (https://github.com/edydex/libre.show)'
             })
             with urllib.request.urlopen(request, timeout=120) as response, temporary.open('xb') as output:
                 for chunk in iter(lambda: response.read(1024 * 1024), b''):
@@ -207,7 +207,7 @@ def main():
             'fileName': source_name,
             'size': source_path.stat().st_size,
             'sha256': digest(source_path),
-            'downloadUrl': f'https://github.com/edydex/SyncShow/releases/download/v{version}/{source_name}',
+            'downloadUrl': f'https://github.com/edydex/libre.show/releases/download/v{version}/{source_name}',
         },
     }
     (output / 'release-source-receipt.json').write_bytes(json_bytes(receipt))

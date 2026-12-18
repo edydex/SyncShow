@@ -43,7 +43,7 @@ async function readReleaseSourceMaterials({
   const specBytes = await safeBytes(path.join(projectDir, 'legal/release-sources/inputs.json'), 2 * 1024 * 1024);
   const spec = JSON.parse(specBytes);
   const fileName = `SyncShow-${version}-corresponding-sources.zip`;
-  const expectedUrl = `https://github.com/edydex/SyncShow/releases/download/v${version}/${fileName}`;
+  const expectedUrl = `https://github.com/edydex/libre.show/releases/download/v${version}/${fileName}`;
   if (receipt.schemaVersion !== 1 || receipt.version !== version
     || receipt.inputsManifestSha256 !== sha256(specBytes)
     || receipt.archiveInputCount !== spec.inputs.length

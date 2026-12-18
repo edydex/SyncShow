@@ -120,5 +120,5 @@ in `inputs.json`:
 - `imagequant` 2.4.1: lovell/libimagequant moved its v2.4.1 tag to newer code on 2026-11-24. The
   pinned archive (45,792 bytes, SHA-256 `47d2a84b…dfb`) was taken from the v2.1.2-preview.2
   corresponding-sources ZIP and is served from
-  `https://github.com/edydex/SyncShow/releases/download/source-mirror/imagequant-2.4.1-47d2a84b7b10.archive`.
+  `https://github.com/edydex/libre.show/releases/download/source-mirror/imagequant-2.4.1-47d2a84b7b10.archive`.
 

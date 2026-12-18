@@ -44,7 +44,7 @@ A cross-platform desktop application for planning and running synchronized churc
 
 ### Download Pre-built Releases
 
-Download the current public version from **[SyncShow releases](https://github.com/edydex/SyncShow/releases/latest)**. The release includes Windows, Mac (Apple Silicon and Intel), and Linux installers, SHA256SUMS, exact build receipts, and dependency source materials. GitHub sign-in is not required for these public downloads. Older private previews remain documented in [Community preview history](docs/COMMUNITY_PREVIEW.md).
+Download the current public version from **[libre.show releases](https://github.com/edydex/libre.show/releases/latest)**. The release includes Windows, Mac (Apple Silicon and Intel), and Linux installers, SHA256SUMS, exact build receipts, and dependency source materials. GitHub sign-in is not required for these public downloads. Older private previews remain documented in [Community preview history](docs/COMMUNITY_PREVIEW.md).
 
 Installer formats are:
 
@@ -54,7 +54,7 @@ Installer formats are:
 
 ### macOS Installation
 
-1. **Download** the `.dmg` for your Mac from the [latest public release](https://github.com/edydex/SyncShow/releases/latest)
+1. **Download** the `.dmg` for your Mac from the [latest public release](https://github.com/edydex/libre.show/releases/latest)
 2. **Open** the DMG file
 3. **Drag** SyncShow to the Applications folder
 4. **First launch** - You may see "SyncShow can't be opened because Apple cannot check it for malicious software"
@@ -71,13 +71,13 @@ Installer formats are:
 
 ### Windows Installation
 
-1. Download the `.exe` installer from the [latest public release](https://github.com/edydex/SyncShow/releases/latest).
+1. Download the `.exe` installer from the [latest public release](https://github.com/edydex/libre.show/releases/latest).
 2. Run the installer and follow the prompts
 3. **Optional legacy/emergency fallback**: Ensure Microsoft PowerPoint or [LibreOffice](https://www.libreoffice.org/download/) is installed only if this computer must open older PowerPoint services. Within this optional fallback converter only, SyncShow uses installed PowerPoint before LibreOffice.
 
 ### Linux Installation
 
-1. Download the `.AppImage` or `.deb` from the [latest public release](https://github.com/edydex/SyncShow/releases/latest).
+1. Download the `.AppImage` or `.deb` from the [latest public release](https://github.com/edydex/libre.show/releases/latest).
 2. For AppImage:
    ```bash
    chmod +x SyncShow-*.AppImage
@@ -106,7 +106,7 @@ If you want to run from source or contribute:
 
 ```bash
 # Clone the repository
-git clone https://github.com/edydex/SyncShow.git
+git clone https://github.com/edydex/libre.show.git
 cd SyncShow
 
 # Install Node.js dependencies

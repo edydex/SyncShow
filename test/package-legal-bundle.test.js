@@ -600,7 +600,7 @@ async function sourceFixture(fixture) {
     schemaVersion: 1, version, inputsManifestSha256: hash(specBytes), archiveInputCount: 1,
     noticeCount: 1, noticeSha256: spec.noticeSha256,
     archive: { fileName, size: zipBytes.length, sha256: hash(zipBytes),
-      downloadUrl: `https://github.com/edydex/SyncShow/releases/download/v${version}/${fileName}` }
+      downloadUrl: `https://github.com/edydex/libre.show/releases/download/v${version}/${fileName}` }
   };
   await writeFile(root, fileName, zipBytes);
   await writeJson(root, 'release-source-receipt.json', receipt);

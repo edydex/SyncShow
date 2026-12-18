@@ -80,7 +80,7 @@ async function fixture(t) {
   await write(sourceArchive, zipBytes);
   await write(sourceReceipt, json({ schemaVersion: 1, version: VERSION, inputsManifestSha256: sha(specBytes), archiveInputCount: 1,
     noticeCount: spec.noticeCount, noticeSha256: spec.noticeSha256,
-    archive: { fileName: sourceName, size: zipBytes.length, sha256: sha(zipBytes), downloadUrl: `https://github.com/edydex/SyncShow/releases/download/v${VERSION}/${sourceName}` } }));
+    archive: { fileName: sourceName, size: zipBytes.length, sha256: sha(zipBytes), downloadUrl: `https://github.com/edydex/libre.show/releases/download/v${VERSION}/${sourceName}` } }));
   return { root, projectDir, receipts, sourceArchive, sourceReceipt };
 }
 
