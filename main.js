@@ -8004,6 +8004,23 @@ function registerLibreShowShow() {
     };
   });
 
+  // The files opened from the computer, for the window to import (each read once, then forgotten).
+  ipcMain.handle('libreShow:takeOpenedFiles', async event => {
+    requireControlSender(event);
+    const files = [];
+    while (openedServiceFiles.length) {
+      const filePath = openedServiceFiles.shift();
+      try {
+        const stats = await fs.promises.stat(filePath);
+        if (!stats.isFile() || stats.size > 2 * 1024 * 1024 * 1024) continue;
+        files.push({ name: path.basename(filePath), bytes: await fs.promises.readFile(filePath) });
+      } catch (error) {
+        console.warn('[libre.show] Could not open a service file:', error.code || error.message);
+      }
+    }
+    return files;
+  });
+
   ipcMain.handle('libreShow:show:install', async (event, request = {}) => {
     requireControlSender(event);
     const syncId = String(request?.syncId || '');
@@ -28419,10 +28436,27 @@ ipcMain.handle('displays:identify', async (event) => {
 // may use a given user-data/cache location at a time.
 const hasSingleInstanceLock = app.requestSingleInstanceLock();
 
+// .libreshow (and older .syncshow-service) files opened from the computer: double-clicked, "Open
+// with", or dropped on the app. They wait here until libre.show's window takes them (Import).
+const SERVICE_FILE = /\.(libreshow|syncshow-service)$/i;
+const openedServiceFiles = [];
+function noteOpenedServiceFile(filePath) {
+  if (typeof filePath !== 'string' || !SERVICE_FILE.test(filePath) || !path.isAbsolute(filePath)) return;
+  if (!openedServiceFiles.includes(filePath)) openedServiceFiles.push(filePath);
+  if (controlWindow && !controlWindow.isDestroyed() && libreShowUi.isLibreShowUrl(controlWindow.webContents.getURL())) {
+    controlWindow.webContents.send('libreShow:openedFiles');
+  }
+}
+const noteOpenedServiceFiles = argv => { for (const value of argv || []) noteOpenedServiceFile(value); };
+
 if (!hasSingleInstanceLock) {
   app.quit();
 } else {
-  app.on('second-instance', () => {
+  noteOpenedServiceFiles(process.argv.slice(1));
+  // macOS hands files over with an event, also before the app is ready.
+  app.on('open-file', (event, filePath) => { event.preventDefault(); noteOpenedServiceFile(filePath); });
+  app.on('second-instance', (_event, argv) => {
+    noteOpenedServiceFiles(argv);
     if (!controlWindow || controlWindow.isDestroyed()) return;
     if (controlWindow.isMinimized()) controlWindow.restore();
     controlWindow.show();

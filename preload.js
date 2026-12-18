@@ -1707,6 +1707,12 @@ if (globalThis.location?.protocol === 'libreshow:') {
     setPowerPoint: enabled => ipcRenderer.invoke('libreShow:setPowerPoint', enabled === true),
     sendNow: () => ipcRenderer.invoke('libreShow:sendNow'),
     screens: () => ipcRenderer.invoke('libreShow:screens'),
+    takeOpenedFiles: () => ipcRenderer.invoke('libreShow:takeOpenedFiles'),
+    onOpenedFiles: callback => {
+      const listener = () => callback();
+      ipcRenderer.on('libreShow:openedFiles', listener);
+      return () => ipcRenderer.removeListener('libreShow:openedFiles', listener);
+    },
     showInstall: syncId => ipcRenderer.invoke('libreShow:show:install', { syncId: String(syncId || '') }),
     showPlan: (request = {}) => ipcRenderer.invoke('libreShow:show:plan', {
       sourceMode: request?.sourceMode,

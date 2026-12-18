@@ -138,6 +138,22 @@
     "appImage": {
       "artifactName": "${productName}-${version}.AppImage"
     },
+    "fileAssociations": [
+      {
+        "ext": "libreshow",
+        "name": "libre.show service",
+        "description": "libre.show service",
+        "mimeType": "application/x-libreshow",
+        "role": "Editor"
+      },
+      {
+        "ext": "syncshow-service",
+        "name": "SyncShow service",
+        "description": "SyncShow service (older libre.show)",
+        "mimeType": "application/x-syncshow-service",
+        "role": "Editor"
+      }
+    ],
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
