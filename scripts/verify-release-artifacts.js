@@ -8,6 +8,7 @@ const { createReadStream } = require('node:fs');
 const { expectedArtifactNames } = require('./verify-package-smoke');
 const { packageTarget } = require('./lib/package-targets');
 const application = require('../package.json');
+const PRODUCT_NAME = application.productName || application.build?.productName;
 
 const TARGETS = [
   {directory:'windows-installer',platform:'win32',arch:'x64'},
@@ -44,11 +45,12 @@ async function verifyReleaseArtifacts(root, sourceRevision, {version=application
     assert.equal(receipt.schemaVersion,1);
     assert.equal(receipt.sourceRevision,sourceRevision,`Wrong source commit for ${platform}-${arch}`);
     assert.equal(receipt.application.version,version,`Wrong installer version for ${platform}-${arch}`);
-    assert.equal(receipt.application.name,'sync-show');
-    assert.equal(receipt.application.productName,'SyncShow');
+    // The app is called libre.show since 2.2; its package name (and settings folder) stay sync-show.
+    assert.equal(receipt.application.name,application.name);
+    assert.equal(receipt.application.productName,PRODUCT_NAME);
     assert.equal(receipt.target.platform,platform);assert.equal(receipt.target.arch,arch);
     assert.equal(receipt.privateGoogleDriveConfig,'absent');
-    const expected=expectedArtifactNames(packageTarget(platform,arch),{name:'sync-show',productName:'SyncShow',version});
+    const expected=expectedArtifactNames(packageTarget(platform,arch),{name:application.name,productName:PRODUCT_NAME,version});
     assert.deepEqual(receipt.artifacts.map(record=>record.path).sort(),[...expected].sort());
     assert.deepEqual(names.filter(name=>/\.(exe|dmg|zip|AppImage|deb)$/.test(name)).sort(),[...expected].sort(),`Unexpected installer inventory in ${directory}`);
     for(const record of receipt.artifacts) {

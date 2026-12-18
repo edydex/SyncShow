@@ -13,7 +13,9 @@ test('Windows installer smoke uses a disposable current-user install, isolated a
   const source = await fs.readFile(scriptPath, 'utf8');
   assert.match(source, /GITHUB_ACTIONS -ne 'true'/);
   assert.match(source, /RUNNER_OS -ne 'Windows'/);
-  assert.match(source, /Get-Process -Name SyncShow[^\n]+throw/);
+  // The program is the product name (libre.show.exe since 2.2), read from package.json.
+  assert.match(source, /Get-Process -Name \$productName[^\n]+throw/);
+  assert.match(source, /Join-Path \$dist "\$productName Setup/);
   assert.match(source, /syncshow-installer-smoke-/);
   assert.match(source, /\/S \/currentuser --no-desktop-shortcut \/D=\$installRoot"/);
   assert.doesNotMatch(source, /["'](?:\/S[^"']*)--force-run/);
