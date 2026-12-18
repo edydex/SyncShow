@@ -7950,6 +7950,11 @@ function startLibreShowHost() {
       return { width: meta.width || null, height: meta.height || null, orientation: Number.isSafeInteger(meta.orientation) ? meta.orientation : 1 };
     },
     powerPointInUse: () => Boolean(activeVenueProfile?.localServiceFolder) || fs.existsSync(path.join(app.getPath('userData'), 'slide-cache')),
+    // "Continue with libre.church": the sign-in is kept encrypted, with a key of its own (one
+    // instance per key file, so two can never race to create it).
+    credentialStorage: new AppLocalCredentialStorage({ storageRoot: path.join(app.getPath('userData'), 'libre-show', 'credentials') }),
+    openExternal: url => shell.openExternal(url),
+    libreChurchUrl: process.env.LIBRE_CHURCH_URL || 'https://libre.church',
     showLayout: () => {
       if (!controlWindow || controlWindow.isDestroyed()) return;
       if (appState.activeLaunchPlan) return;

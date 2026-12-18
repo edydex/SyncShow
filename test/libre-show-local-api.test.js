@@ -62,14 +62,16 @@ function fakeChurch() {
   return church;
 }
 
-function setup({ kind = 'church' } = {}) {
+function setup({ kind = 'church', member = false } = {}) {
   // Reached through a link, as the temporary folder is on macOS: the stores must still write safely.
   const realRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'libre-show-api-'));
   const rootPath = `${realRoot}-link`;
   fs.symlinkSync(realRoot, rootPath, process.platform === 'win32' ? 'junction' : 'dir');
   const church = fakeChurch();
   const changes = [];
-  const connection = { id: 'connection-1', baseUrl: 'https://church.example/', accessToken: 'secret-token', account: { displayName: 'Pat Example' }, canReadServiceDocuments: true, canWriteServiceDocuments: true };
+  const connection = member
+    ? { kind: 'member', id: 'https://church.example', baseUrl: 'https://church.example/', apiBaseUrl: 'https://church.example/api', accessToken: 'member-token', member: { displayName: 'Pat Example' } }
+    : { id: 'connection-1', baseUrl: 'https://church.example/', accessToken: 'secret-token', account: { displayName: 'Pat Example' }, canReadServiceDocuments: true, canWriteServiceDocuments: true };
   const api = new LocalShowApi({
     rootPath,
     getScope: async () => (kind === 'church' ? { kind, connection } : { kind }),
@@ -271,6 +273,17 @@ test('on this computer alone: songs are made, listed, found by the editor, chang
   const archived = await call('PATCH', `songs/${id}?depth=0`, { status: 'archived' });
   assert.equal(archived.status, 200);
   assert.deepEqual((await call('GET', 'songs?depth=0')).body.docs, []);
+});
+
+test('signed in with libre.church: requests go as the member, and the same copies are kept', async () => {
+  const { church, call } = setup({ member: true });
+  await churchService(church, 'service-m', 'Sunday');
+  const list = await call('GET', 'community/service-documents');
+  assert.deepEqual(list.body.items.map(item => item.title), ['Sunday']);
+  assert.ok(church.seenAuthorization.has('Community member-token'), 'the church sees the member’s own sign-in');
+  assert.ok(![...church.seenAuthorization].some(value => String(value).startsWith('SyncShow')));
+  const me = await call('POST', 'community/me', {});
+  assert.equal(me.body.name, 'Pat Example', 'with no profile from the church, the name from the sign-in');
 });
 
 test('the church’s sign-in is only ever sent to the church, never back to the window', async () => {

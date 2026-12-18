@@ -28,6 +28,15 @@ const ASSET_IN_PATH = /(?:^|\/)assets\/(sha256(?::|%3A)[a-f0-9]{64})$/i;
 
 class OfflineError extends Error {}
 
+/** The church's web address: from libre.church's sign-in, or from the older approval. */
+const churchOrigin = connection => {
+  try { return new URL(connection.apiBaseUrl || connection.baseUrl).origin; } catch { return String(connection.id); }
+};
+/** The church's API ("…/api/"), where libre.show's requests go. */
+const apiRoot = connection => (connection.kind === 'member' && connection.apiBaseUrl
+  ? `${connection.apiBaseUrl.replace(/\/+$/, '')}/`
+  : new URL('/api/', connection.baseUrl).href);
+
 function json(body, status = 200, headers = {}) {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...headers } });
 }
@@ -91,7 +100,8 @@ class LocalShowApi {
   // ── Where the answers come from ──────────────────────────────────────────────────────────────
 
   space(scope) {
-    const key = scope.kind === 'church' ? `church-${sha256(String(scope.connection.id)).slice(0, 24)}` : 'local';
+    // One church's copies, however this computer signs in to it (libre.church, or the older approval).
+    const key = scope.kind === 'church' ? `church-${sha256(churchOrigin(scope.connection)).slice(0, 24)}` : 'local';
     if (!this.spaces.has(key)) {
       const root = path.join(this.rootPath, key);
       this.spaces.set(key, {
@@ -144,10 +154,11 @@ class LocalShowApi {
   /** A request to the church, signed in as this computer. Throws OfflineError when it can't be reached. */
   async forward(space, { method = 'GET', route, search = '', headers = {}, body, timeoutMs = REQUEST_TIMEOUT_MS }) {
     const connection = space.connection;
-    const target = new URL(`${route}${search}`, new URL('/api/', connection.baseUrl));
+    const target = new URL(`${route}${search}`, apiRoot(connection));
     const sent = new Headers();
     for (const [name, value] of Object.entries(headers)) if (value != null) sent.set(name, value);
-    sent.set('Authorization', `SyncShow ${connection.accessToken}`);
+    // Signed in with libre.church: as the member, as on the web. Else this computer's older approval.
+    sent.set('Authorization', connection.kind === 'member' ? `Community ${connection.accessToken}` : `SyncShow ${connection.accessToken}`);
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     let response;
@@ -165,6 +176,7 @@ class LocalShowApi {
       throw new OfflineError(`The church server answered ${response.status}.`);
     }
     this.markOnline(space);
+    if (response.status === 401 && connection.kind === 'member') this.onChange({ type: 'signedOut' });
     return response;
   }
 
@@ -215,8 +227,9 @@ class LocalShowApi {
 
   // ── Who is signed in ─────────────────────────────────────────────────────────────────────────
 
-  me(space) {
+  async me(space) {
     if (space.kind !== 'church') return json({ name: '', initials: '', photoUrl: null, permissions: ['services', 'songs'] });
+    if (space.connection.kind === 'member') return this.memberProfile(space);
     const account = space.connection.account || {};
     const name = String(account.displayName || account.name || account.email || '');
     const permissions = [];
@@ -226,6 +239,28 @@ class LocalShowApi {
 
     if (space.connection.canWriteSermons) permissions.push('sermons');
     return json({ name, initials: initialsOf(name), photoUrl: null, permissions });
+  }
+
+  /** The member's profile from the church (kept for offline); their photo is fetched through here. */
+  async memberProfile(space) {
+    const response = await this.resource(space, new Request('libreshow://app/api/community/me', { method: 'POST', body: '{}', headers: { 'Content-Type': 'application/json' } }), 'community/me', new URL('libreshow://app/api/community/me')).catch(() => null);
+    let profile = null;
+    if (response?.ok) profile = await response.json().catch(() => null);
+    if (!profile?.permissions) {
+      const member = space.connection.member || {};
+      const name = String(member.displayName || member.email || '');
+      return json({ name, initials: initialsOf(name), photoUrl: null, permissions: ['services', 'songs', 'sermons'] });
+    }
+    // A photo on the church's site is shown through libre.show's own address (the window reaches nothing else).
+    if (typeof profile.photoUrl === 'string') {
+      try {
+        const photo = new URL(profile.photoUrl, apiRoot(space.connection));
+        const root = new URL(apiRoot(space.connection));
+        profile.photoUrl = photo.origin === root.origin && photo.pathname.startsWith(root.pathname)
+          ? `libreshow://app/api/${photo.pathname.slice(root.pathname.length)}${photo.search}` : null;
+      } catch { profile.photoUrl = null; }
+    }
+    return json(profile);
   }
 
   // ── Services ─────────────────────────────────────────────────────────────────────────────────
@@ -665,7 +700,8 @@ class LocalShowApi {
     const method = request.method.toUpperCase();
     const assetMatch = method === 'GET' && !url.searchParams.has('size') ? ASSET_IN_PATH.exec(route) : null;
     if (assetMatch) return this.readAsset(space, null, decodeURIComponent(assetMatch[1]), route, url.search);
-    const readLike = method === 'GET' || (method === 'POST' && route === 'community/service-documents/library/bible-passage');
+    // Asked by POST but only read: a Bible passage, the member's profile. Kept like any read.
+    const readLike = method === 'GET' || (method === 'POST' && ['community/service-documents/library/bible-passage', 'community/me'].includes(route));
     const bodyText = method === 'GET' ? '' : await request.text();
     if (space.kind !== 'church') return this.localResource(space, method, route, url, bodyText);
     if (!readLike) {

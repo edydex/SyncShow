@@ -12,6 +12,7 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { atomicWriteFile } = require('../project/StorageSafety');
 const { LocalShowApi } = require('./LocalShowApi');
+const { MemberSignIn } = require('./MemberSignIn');
 const { LIBRE_SHOW_ORIGIN, createLibreShowHandler, isLibreShowUrl } = require('./UiProtocol');
 
 const SCOPE_MEMORY_MS = 3000;
@@ -64,6 +65,14 @@ class LibreShowHost {
       log: options.log || console
     });
     this.handler = createLibreShowHandler({ rootPath: options.uiRoot, api: request => this.api.handle(request) });
+    // "Continue with libre.church", as on the web: the one way this window signs in.
+    this.memberSignIn = options.credentialStorage ? new MemberSignIn({
+      rootPath: path.join(options.userDataPath, 'libre-show'),
+      storage: options.credentialStorage,
+      openExternal: options.openExternal,
+      libreChurchUrl: options.libreChurchUrl || 'https://libre.church'
+    }) : null;
+    this.signedOut = false;
     this.pushTimer = null;
   }
 
@@ -97,14 +106,24 @@ class LibreShowHost {
     this.scopeMemory = null;
   }
 
-  /** The church this computer works with, with its sign-in, or this computer alone, or nobody yet. */
+  /**
+   * The church this computer works with, with its sign-in, or this computer alone, or nobody yet.
+   * Signed in with libre.church comes first; a computer approved the older way still works.
+   */
   async scope() {
     if (this.scopeMemory && Date.now() - this.scopeMemory.at < SCOPE_MEMORY_MS) return this.scopeMemory.value;
     let value = null;
-    const summary = await this.options.connectionSummary().catch(() => null);
+    const member = await this.memberSignIn?.current().catch(() => null);
+    if (member) {
+      value = { kind: 'church', connection: {
+        kind: 'member', id: member.church.origin, baseUrl: `${member.church.origin}/`, apiBaseUrl: member.church.apiBaseUrl, serverName: member.church.name,
+        accessToken: member.session.token, member: member.session.member || {}, expired: this.signedOut || this.memberSignIn.expired(member)
+      } };
+    }
+    const summary = value ? null : await this.options.connectionSummary().catch(() => null);
     if (summary) {
       const connection = await this.options.connectionWithToken(summary.id).catch(() => null);
-      if (connection?.accessToken) value = { kind: 'church', connection: { ...summary, accessToken: connection.accessToken, expired: this.options.connectionExpired(summary) } };
+      if (connection?.accessToken) value = { kind: 'church', connection: { ...summary, kind: 'device', accessToken: connection.accessToken, expired: this.options.connectionExpired(summary) } };
     }
     if (!value && this.settings.mode === 'local') value = { kind: 'local' };
     this.scopeMemory = { at: Date.now(), value };
@@ -122,14 +141,15 @@ class LibreShowHost {
     };
     if (scope?.kind === 'church') {
       const { connection } = scope;
-      const account = connection.account || {};
+      const account = connection.kind === 'member' ? connection.member || {} : connection.account || {};
       let webOrigin = '';
       try { webOrigin = new URL(connection.baseUrl).origin; } catch { /* left empty */ }
       return {
         ...common,
         mode: 'church',
+        signIn: connection.kind === 'member' ? 'libre-church' : 'approval',
         church: { id: String(connection.serverId || connection.id), name: connection.serverName || 'Your church', origin: LIBRE_SHOW_ORIGIN, apiBaseUrl: `${LIBRE_SHOW_ORIGIN}/api`, webOrigin },
-        member: { id: `church:${connection.id}:${account.id ?? account.email ?? 'member'}`, displayName: account.displayName || account.name || account.email || '', email: account.email || '' },
+        member: { id: `church:${webOrigin}:${account.id ?? account.email ?? 'member'}`, displayName: account.displayName || account.name || account.email || '', email: account.email || '' },
         expired: Boolean(connection.expired)
       };
     }
@@ -152,6 +172,8 @@ class LibreShowHost {
 
   changed(event) {
     const contents = this.options.controlContents();
+    // The church refused the sign-in (signed out on libre.church, or a month went by): sign in again.
+    if (event.type === 'signedOut' && !this.signedOut) { this.signedOut = true; this.forget(); void this.broadcast(); }
     if (event.type === 'connection') void this.broadcast();
     if (contents && !contents.isDestroyed() && isLibreShowUrl(contents.getURL())) contents.send('libreShow:changed', event);
   }
@@ -183,6 +205,30 @@ class LibreShowHost {
       requireControlSender(event);
       if (typeof enabled !== 'boolean') throw new TypeError('PowerPoint is on or off.');
       await this.saveSettings({ powerPoint: enabled });
+      return this.state();
+    });
+    ipcMain.handle('libreShow:signIn', async event => {
+      requireControlSender(event);
+      if (!this.memberSignIn) throw new Error('Signing in is not available in this build.');
+      const { done } = await this.memberSignIn.start();
+      await done;
+      this.signedOut = false;
+      this.forget();
+      await this.broadcast();
+      void this.api.warm().catch(() => {});
+      return this.state();
+    });
+    ipcMain.handle('libreShow:signInCancel', async event => {
+      requireControlSender(event);
+      this.memberSignIn?.cancel();
+      return true;
+    });
+    ipcMain.handle('libreShow:signOut', async event => {
+      requireControlSender(event);
+      await this.memberSignIn?.forget();
+      this.signedOut = false;
+      this.forget();
+      await this.broadcast();
       return this.state();
     });
     ipcMain.handle('libreShow:sendNow', async event => {
