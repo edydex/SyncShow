@@ -476,6 +476,7 @@ contextBridge.exposeInMainWorld('api', {
     authorizationId: request?.authorizationId
   }),
   disconnectCommunity: () => ipcRenderer.invoke('community:disconnect'),
+  useLibreShowLayout: () => ipcRenderer.invoke('libreShow:setLayout', 'libre-show'),
   syncCommunitySongs: () => ipcRenderer.invoke('community:songs:sync'),
   syncCommunitySermons: () => ipcRenderer.invoke('community:sermons:sync'),
   listCommunityServiceDocuments: (request = {}) =>
@@ -1702,6 +1703,7 @@ if (globalThis.location?.protocol === 'libreshow:') {
     setLayout: layout => ipcRenderer.invoke('libreShow:setLayout', layout),
     setPowerPoint: enabled => ipcRenderer.invoke('libreShow:setPowerPoint', enabled === true),
     sendNow: () => ipcRenderer.invoke('libreShow:sendNow'),
+    screens: () => ipcRenderer.invoke('libreShow:screens'),
     showInstall: syncId => ipcRenderer.invoke('libreShow:show:install', { syncId: String(syncId || '') }),
     showPlan: (request = {}) => ipcRenderer.invoke('libreShow:show:plan', {
       sourceMode: request?.sourceMode,

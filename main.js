@@ -7949,7 +7949,15 @@ function startLibreShowHost() {
       const height = turned ? meta.width : meta.height;
       return { width: width || null, height: height || null, orientation: width && height ? (width >= height ? 'landscape' : 'portrait') : null };
     },
-    powerPointInUse: () => Boolean(activeVenueProfile?.localServiceFolder) || fs.existsSync(path.join(app.getPath('userData'), 'slide-cache'))
+    powerPointInUse: () => Boolean(activeVenueProfile?.localServiceFolder) || fs.existsSync(path.join(app.getPath('userData'), 'slide-cache')),
+    showLayout: () => {
+      if (!controlWindow || controlWindow.isDestroyed()) return;
+      if (appState.activeLaunchPlan) return;
+      setImmediate(() => {
+        if (libreShowHost.usesLibreShowLayout()) controlWindow.loadURL(libreShowHost.windowUrl());
+        else controlWindow.loadFile(path.join(__dirname, 'src', 'renderer', 'index.html'));
+      });
+    }
   });
   libreShowHost.register(ipcMain, requireControlSender);
   protocol.handle(libreShowUi.LIBRE_SHOW_SCHEME, request => libreShowHost.handler(request));
@@ -7972,6 +7980,25 @@ function loadedPresentationSummary() {
  * planned here with the classic rules, and started by display:start.
  */
 function registerLibreShowShow() {
+  // Settings → Screens: each screen of the venue, the TV it goes to now, and the TVs connected.
+  ipcMain.handle('libreShow:screens', async event => {
+    requireControlSender(event);
+    updateDisplayList();
+    const outputs = activeVenueProfile?.outputs || [];
+    const matches = matchProfileOutputs(outputs, appState.displays);
+    return {
+      outputs: outputs.map((output, index) => ({
+        id: output.id, name: output.name, kind: output.kind, enabled: output.enabled === true, expectedRoleId: output.expectedRoleId,
+        displayId: matches[index]?.display?.id ?? null, remembered: Boolean(output.displayFingerprint || output.legacyDisplayId !== null && output.legacyDisplayId !== undefined)
+      })),
+      displays: appState.displays.map(display => ({ id: display.id, label: display.label, isControl: display.isControl === true, fingerprint: display.fingerprint || null, width: display.bounds?.width, height: display.bounds?.height })),
+      roles: (activeVenueProfile?.inputRoles || []).map(role => ({ id: role.id, label: role.label || role.name || role.id, kind: role.kind, enabled: role.enabled === true })),
+      testOutput: readTestOutputSettings(),
+      showActive: Boolean(appState.activeLaunchPlan),
+      version: app.getVersion()
+    };
+  });
+
   ipcMain.handle('libreShow:show:install', async (event, request = {}) => {
     requireControlSender(event);
     const syncId = String(request?.syncId || '');

@@ -43,6 +43,7 @@ class LibreShowHost {
    * @param {(request: Request) => Promise<Response|null>} [options.offlineAnswer]
    * @param {(bytes: Buffer, mediaType: string) => Promise<object>} [options.inspectAsset]
    * @param {() => boolean} [options.powerPointInUse] whether this install already uses PowerPoint
+   * @param {() => void} [options.showLayout] opens the chosen layout in the control window
    */
   constructor(options) {
     this.options = options;
@@ -171,6 +172,8 @@ class LibreShowHost {
       requireControlSender(event);
       if (!['libre-show', 'classic'].includes(layout)) throw new TypeError('Choose libre-show or classic.');
       await this.saveSettings({ layout });
+      // The control window opens the chosen layout (the classic one has its own way back).
+      this.options.showLayout?.();
       return this.state();
     });
     ipcMain.handle('libreShow:setPowerPoint', async (event, enabled) => {

@@ -740,6 +740,10 @@ function setupEventListeners() {
     tab.addEventListener('keydown', handlePrepareAddTabKeydown);
   });
   elements.btnStartPresentation.addEventListener('click', startPresentation);
+  // Back to libre.show's layout (the web app's look); this classic layout stays one click away there.
+  document.getElementById('btnUseLibreShowLayout')?.addEventListener('click', () => {
+    window.api.useLibreShowLayout().catch(error => setStatus(`Could not switch the layout: ${error.message}`));
+  });
   elements.presentationMode.addEventListener('change', () => {
     state.presentationMode = elements.presentationMode.value;
     checkReadyState();
