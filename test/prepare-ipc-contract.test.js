@@ -36,7 +36,13 @@ const channels = [
 
 test('every Prepare mutation stays on the exact trusted control main frame', () => {
   assert.match(mainSource, /event\.senderFrame !== event\.sender\.mainFrame/);
-  assert.match(mainSource, /event\.senderFrame\?\.url !== controlRendererUrl/);
+  // The control window shows the classic panel or libre.show's window (libreshow://app), nothing else.
+  assert.match(mainSource, /!isControlRendererUrl\(event\.senderFrame\?\.url\)/);
+  assert.match(mainSource, /const isControlRendererUrl = url => url === controlRendererUrl \|\| libreShowUi\.isLibreShowUrl\(url\);/);
+  const { isLibreShowUrl } = require('../src/services/libre-show/UiProtocol');
+  assert.equal(isLibreShowUrl('libreshow://app/'), true);
+  assert.equal(isLibreShowUrl('libreshow://app/service-1/edit'), true);
+  for (const other of ['libreshow://other/', 'https://app/', 'file:///app/index.html', 'libreshow:app', 'not a url']) assert.equal(isLibreShowUrl(other), false, other);
   assert.match(mainSource, /setWindowOpenHandler\(\(\) => \(\{ action: 'deny' \}\)\)/);
   assert.match(mainSource, /webContents\.on\('will-navigate'/);
 

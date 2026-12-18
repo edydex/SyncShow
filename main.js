@@ -66,6 +66,7 @@ function recordScreenDiagnostics(reason, details = {}) {
 }
 
 const SERMON_RECORDING_PLAYBACK_SCHEME = 'syncshow-sermon-media';
+const libreShowUi = require('./src/services/libre-show/UiProtocol');
 if (typeof protocol?.registerSchemesAsPrivileged === 'function') {
   protocol.registerSchemesAsPrivileged([{
     scheme: SERMON_RECORDING_PLAYBACK_SCHEME,
@@ -74,8 +75,13 @@ if (typeof protocol?.registerSchemesAsPrivileged === 'function') {
       standard: true,
       stream: true
     }
+  }, {
+    // libre.show's window: the web app's UI built into this app (see LibreShowHost).
+    scheme: libreShowUi.LIBRE_SHOW_SCHEME,
+    privileges: libreShowUi.LIBRE_SHOW_PRIVILEGES
   }]);
 }
+let libreShowHost = null;
 
 // Native UI smoke tests must never share the church's normal application
 // profile. This override is inert unless the caller supplies both its explicit
@@ -575,13 +581,15 @@ const COMMUNITY_PERIODIC_SYNC_MAX_MS = 30 * 60 * 1000;
 const COMMUNITY_SERMON_PUBLICATION_VERSION_LIMIT = 1000;
 
 const controlRendererUrl = pathToFileURL(path.join(__dirname, 'src', 'renderer', 'index.html')).href;
+// The control window shows either the classic panel (this file) or libre.show's window.
+const isControlRendererUrl = url => url === controlRendererUrl || libreShowUi.isLibreShowUrl(url);
 
 function requireControlSender(event) {
   if (!controlWindow
     || controlWindow.isDestroyed()
     || event.sender !== controlWindow.webContents
     || event.senderFrame !== event.sender.mainFrame
-    || event.senderFrame?.url !== controlRendererUrl) {
+    || !isControlRendererUrl(event.senderFrame?.url)) {
     throw new Error('This operation is only available from the libre.show control window');
   }
 }
@@ -592,7 +600,7 @@ function isControlSender(event) {
     && !controlWindow.isDestroyed()
     && event.sender === controlWindow.webContents
     && event.senderFrame === event.sender.mainFrame
-    && event.senderFrame?.url === controlRendererUrl
+    && isControlRendererUrl(event.senderFrame?.url)
   );
 }
 
@@ -4653,6 +4661,9 @@ async function communityStatusPayload({ refreshCapabilities = false } = {}) {
 }
 
 async function notifyCommunityStatusChanged() {
+  // libre.show's window follows the connection: connecting, disconnecting, reconnecting.
+  libreShowHost?.forget();
+  libreShowHost?.broadcast().catch(() => {});
   if (!controlWindow || controlWindow.isDestroyed()) return;
   try {
     controlWindow.webContents.send(
@@ -7918,6 +7929,155 @@ function layoutCommunityPlannerView(request = {}) {
   return communityPlannerStatePayload();
 }
 
+/** libre.show's window: its files, its answers to the church's addresses, and its settings. */
+function startLibreShowHost() {
+  const { LibreShowHost } = require('./src/services/libre-show/LibreShowHost');
+  libreShowHost = new LibreShowHost({
+    userDataPath: app.getPath('userData'),
+    // The older Electron rehearsals drive the classic panel; a rehearsal of this window asks for it.
+    defaultLayout: isolatedTestUserData.active && process.env.SYNCSHOW_TEST_LAYOUT !== 'libre-show' ? 'classic' : 'libre-show',
+    uiRoot: path.join(__dirname, 'assets', 'libre-show-ui'),
+    connectionSummary: () => currentCommunityConnectionSummary({ refreshCapabilities: false }),
+    connectionWithToken: async id => (await getCommunityServices()).connectionStore.getConnection(id),
+    connectionExpired: connection => communityConnectionExpired(connection),
+    controlContents: () => (controlWindow && !controlWindow.isDestroyed() ? controlWindow.webContents : null),
+    core: require('./packages/service-core'),
+    offlineAnswer: request => resolveOfflinePlannerRequest(request),
+    // As the church server measures a picture: its stored size and its EXIF orientation (1 when none).
+    inspectAsset: async (bytes, mediaType) => {
+      if (!/^image\//.test(mediaType)) return {};
+      const meta = await require('sharp')(bytes).metadata();
+      return { width: meta.width || null, height: meta.height || null, orientation: Number.isSafeInteger(meta.orientation) ? meta.orientation : 1 };
+    },
+    powerPointInUse: () => Boolean(activeVenueProfile?.localServiceFolder) || fs.existsSync(path.join(app.getPath('userData'), 'slide-cache')),
+    // "Continue with libre.church": the sign-in is kept encrypted, with a key of its own (one
+    // instance per key file, so two can never race to create it).
+    credentialStorage: new AppLocalCredentialStorage({ storageRoot: path.join(app.getPath('userData'), 'libre-show', 'credentials') }),
+    openExternal: url => shell.openExternal(url),
+    libreChurchUrl: process.env.LIBRE_CHURCH_URL || 'https://libre.church',
+    showLayout: () => {
+      if (!controlWindow || controlWindow.isDestroyed()) return;
+      if (appState.activeLaunchPlan) return;
+      setImmediate(() => {
+        if (libreShowHost.usesLibreShowLayout()) controlWindow.loadURL(libreShowHost.windowUrl());
+        else controlWindow.loadFile(path.join(__dirname, 'src', 'renderer', 'index.html'));
+      });
+    }
+  });
+  libreShowHost.register(ipcMain, requireControlSender);
+  protocol.handle(libreShowUi.LIBRE_SHOW_SCHEME, request => libreShowHost.handler(request));
+  libreShowHost.start();
+  registerLibreShowShow();
+}
+
+/** The roles Show has loaded, as app:getState lists them for the classic panel. */
+function loadedPresentationSummary() {
+  return Object.fromEntries((activeVenueProfile?.inputRoles || [])
+    .filter(role => role.kind === 'deck')
+    .map(role => [role.id, appState.presentations[role.id]
+      ? { loaded: true, slideCount: appState.presentations[role.id].slideCount, presentationScreenId: appState.presentations[role.id].presentationScreenId || null }
+      : null]));
+}
+
+/**
+ * libre.show's window starts the screens with the same steps as the classic panel: the service
+ * (from the copy kept here) is put in the project store, published by prepare:projects:publish,
+ * planned here with the classic rules, and started by display:start.
+ */
+function registerLibreShowShow() {
+  // Settings → Screens: each screen of the venue, the TV it goes to now, and the TVs connected.
+  ipcMain.handle('libreShow:screens', async event => {
+    requireControlSender(event);
+    updateDisplayList();
+    const outputs = activeVenueProfile?.outputs || [];
+    const matches = matchProfileOutputs(outputs, appState.displays);
+    return {
+      outputs: outputs.map((output, index) => ({
+        id: output.id, name: output.name, kind: output.kind, enabled: output.enabled === true, expectedRoleId: output.expectedRoleId,
+        displayId: matches[index]?.display?.id ?? null, remembered: Boolean(output.displayFingerprint || output.legacyDisplayId !== null && output.legacyDisplayId !== undefined)
+      })),
+      displays: appState.displays.map(display => ({ id: display.id, label: display.label, isControl: display.isControl === true, fingerprint: display.fingerprint || null, width: display.bounds?.width, height: display.bounds?.height })),
+      roles: (activeVenueProfile?.inputRoles || []).map(role => ({ id: role.id, label: role.label || role.name || role.id, kind: role.kind, enabled: role.enabled === true })),
+      testOutput: readTestOutputSettings(),
+      showActive: Boolean(appState.activeLaunchPlan),
+      version: app.getVersion()
+    };
+  });
+
+  // The files opened from the computer, for the window to import (each read once, then forgotten).
+  ipcMain.handle('libreShow:takeOpenedFiles', async event => {
+    requireControlSender(event);
+    const files = [];
+    while (openedServiceFiles.length) {
+      const filePath = openedServiceFiles.shift();
+      try {
+        const stats = await fs.promises.stat(filePath);
+        if (!stats.isFile() || stats.size > 2 * 1024 * 1024 * 1024) continue;
+        files.push({ name: path.basename(filePath), bytes: await fs.promises.readFile(filePath) });
+      } catch (error) {
+        console.warn('[libre.show] Could not open a service file:', error.code || error.message);
+      }
+    }
+    return files;
+  });
+
+  ipcMain.handle('libreShow:show:install', async (event, request = {}) => {
+    requireControlSender(event);
+    const syncId = String(request?.syncId || '');
+    const { api } = libreShowHost;
+    const space = await api.currentSpace();
+    if (!space) failMainOperation('LIBRE_SHOW_NOT_SET_UP', 'Choose your church, or this computer only, first.');
+    // The latest copy: the church's when it answers, else the one kept here.
+    await api.readService(space, syncId).catch(() => null);
+    const view = await api.localView(space, syncId);
+    if (!view) failMainOperation('SERVICE_NOT_FOUND', 'This service isn’t on this computer yet. Connect to the internet once to keep a copy here.');
+    const { project } = require('./packages/service-core').parseHeritageServiceDocumentSource(view.serviceDocument.documentSource, { requireCanonical: false });
+    const assetBuffers = new Map();
+    const missing = [];
+    for (const [assetId, asset] of Object.entries(project.assets || {})) {
+      const keptId = asset?.sha256 ? `sha256:${asset.sha256}` : assetId;
+      if (!(await space.store.hasAsset(keptId)) && space.kind === 'church') {
+        await api.readAsset(space, syncId, keptId, `community/service-documents/${encodeURIComponent(syncId)}/assets/${encodeURIComponent(assetId)}`).catch(() => null);
+      }
+      if (await space.store.hasAsset(keptId)) assetBuffers.set(assetId, await fs.promises.readFile(space.store.assetPath(keptId)));
+      else missing.push(assetId);
+    }
+    if (missing.length) failMainOperation('SERVICE_ASSETS_MISSING', `${missing.length === 1 ? 'A picture or video' : `${missing.length} pictures or videos`} of this service ${missing.length === 1 ? 'isn’t' : 'aren’t'} on this computer yet. Connect to the internet once to keep them here.`);
+    const store = getPrepareServices().serviceProjectStore;
+    const existing = await store.read(project.id).catch(() => null);
+    const loaded = installedServiceHandoff()?.project;
+    const installed = await store.installSharedSnapshot(project, { expectedRevisionId: existing?.revisionId ?? null, reason: 'community-snapshot', assetBuffers });
+    return {
+      projectId: installed.project?.id || project.id,
+      revisionId: installed.revisionId,
+      alreadyLoaded: Boolean(loaded && loaded.id === (installed.project?.id || project.id) && loaded.revisionId === installed.revisionId)
+    };
+  });
+
+  ipcMain.handle('libreShow:show:plan', async (event, request = {}) => {
+    requireControlSender(event);
+    updateDisplayList();
+    const { planShowStart } = require('./src/services/libre-show/ShowPlanner');
+    const native = Object.values(appState.presentations).find(presentation => presentation?.renderer === 'native-cue');
+    const plan = planShowStart({
+      profile: activeVenueProfile || {},
+      displays: appState.displays,
+      presentations: loadedPresentationSummary(),
+      presentationScreens: native?.presentationScreens || null,
+      loadMode: request?.sourceMode === 'pptx' ? 'pptx' : 'syncshow',
+      leftOutScreenIds: Array.isArray(request?.leftOutScreenIds) ? request.leftOutScreenIds.map(String) : [],
+      testOutput: request?.testOutput === true,
+      testOutputSettings: readTestOutputSettings(),
+      mode: request?.mode,
+      singleRoleId: request?.singleRoleId ? String(request.singleRoleId) : null,
+      serviceOutputDecisions: request?.decisions && typeof request.decisions === 'object' ? request.decisions : {}
+    });
+    const handoff = installedServiceHandoff()?.project;
+    if (plan.request.sourceMode === 'syncshow' && handoff) Object.assign(plan.request, { expectedProjectId: handoff.id, expectedRevisionId: handoff.revisionId });
+    return plan;
+  });
+}
+
 function createControlWindow() {
   controlSettingsDraftState = { dirty: false, saving: false };
   controlWindow = new BrowserWindow({
@@ -7936,10 +8096,11 @@ function createControlWindow() {
     show: false
   });
 
-  controlWindow.loadFile(path.join(__dirname, 'src', 'renderer', 'index.html'));
+  if (libreShowHost?.usesLibreShowLayout()) controlWindow.loadURL(libreShowHost.windowUrl());
+  else controlWindow.loadFile(path.join(__dirname, 'src', 'renderer', 'index.html'));
   controlWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   controlWindow.webContents.on('will-navigate', (event, url) => {
-    if (url !== controlRendererUrl) event.preventDefault();
+    if (!isControlRendererUrl(url)) event.preventDefault();
   });
 
   controlWindow.once('ready-to-show', () => {
@@ -28275,10 +28436,27 @@ ipcMain.handle('displays:identify', async (event) => {
 // may use a given user-data/cache location at a time.
 const hasSingleInstanceLock = app.requestSingleInstanceLock();
 
+// .libreshow (and older .syncshow-service) files opened from the computer: double-clicked, "Open
+// with", or dropped on the app. They wait here until libre.show's window takes them (Import).
+const SERVICE_FILE = /\.(libreshow|syncshow-service)$/i;
+const openedServiceFiles = [];
+function noteOpenedServiceFile(filePath) {
+  if (typeof filePath !== 'string' || !SERVICE_FILE.test(filePath) || !path.isAbsolute(filePath)) return;
+  if (!openedServiceFiles.includes(filePath)) openedServiceFiles.push(filePath);
+  if (controlWindow && !controlWindow.isDestroyed() && libreShowUi.isLibreShowUrl(controlWindow.webContents.getURL())) {
+    controlWindow.webContents.send('libreShow:openedFiles');
+  }
+}
+const noteOpenedServiceFiles = argv => { for (const value of argv || []) noteOpenedServiceFile(value); };
+
 if (!hasSingleInstanceLock) {
   app.quit();
 } else {
-  app.on('second-instance', () => {
+  noteOpenedServiceFiles(process.argv.slice(1));
+  // macOS hands files over with an event, also before the app is ready.
+  app.on('open-file', (event, filePath) => { event.preventDefault(); noteOpenedServiceFile(filePath); });
+  app.on('second-instance', (_event, argv) => {
+    noteOpenedServiceFiles(argv);
     if (!controlWindow || controlWindow.isDestroyed()) return;
     if (controlWindow.isMinimized()) controlWindow.restore();
     controlWindow.show();
@@ -28305,6 +28483,7 @@ if (!hasSingleInstanceLock) {
     // Ensure cache directory exists now that app is ready
     ensureCacheDir();
     registerSermonRecordingPlaybackProtocol();
+    startLibreShowHost();
     loadAndApplyUserSettings();
     await applyConfirmedSermonSourceCleanupAtStartup();
     await restoreCurrentPreparedService();

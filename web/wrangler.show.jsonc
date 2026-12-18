@@ -1,0 +1,10 @@
+// libre.show is served by the static Worker "libre-show" (the same one that held its landing page).
+//   npm run deploy:show
+{
+  "name": "libre-show",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist-show",
+    "not_found_handling": "single-page-application"
+  }
+}

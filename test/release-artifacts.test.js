@@ -33,7 +33,7 @@ async function fixture(t) {
   const receipts = new Map();
   for (const { directory, platform, arch } of TARGETS) {
     const folder = path.join(root, directory);
-    const names = expectedArtifactNames(packageTarget(platform, arch), { name: 'sync-show', productName: 'SyncShow', version: VERSION });
+    const names = expectedArtifactNames(packageTarget(platform, arch), { name: 'sync-show', productName: 'libre.show', version: VERSION });
     const records = [];
     for (const name of names) {
       const bytes = Buffer.from(`${platform}-${arch} installer bytes: ${name}`);
@@ -46,7 +46,7 @@ async function fixture(t) {
     const receiptFile = path.join(folder, `package-smoke-${platform}-${arch}.json`);
     const launchFile = path.join(folder, `packaged-launch-${platform}-${arch}.json`);
     await write(receiptFile, json({ schemaVersion: 1, sourceRevision: REVISION,
-      application: { name: 'sync-show', productName: 'SyncShow', version: VERSION },
+      application: { name: 'sync-show', productName: 'libre.show', version: VERSION },
       target: { key: `${platform}-${arch}`, platform, arch },
       privateGoogleDriveConfig: 'absent',
       appArchive: { path: 'application/resources/app.asar', size: 1, sha256: archiveHash },
@@ -80,7 +80,7 @@ async function fixture(t) {
   await write(sourceArchive, zipBytes);
   await write(sourceReceipt, json({ schemaVersion: 1, version: VERSION, inputsManifestSha256: sha(specBytes), archiveInputCount: 1,
     noticeCount: spec.noticeCount, noticeSha256: spec.noticeSha256,
-    archive: { fileName: sourceName, size: zipBytes.length, sha256: sha(zipBytes), downloadUrl: `https://github.com/edydex/SyncShow/releases/download/v${VERSION}/${sourceName}` } }));
+    archive: { fileName: sourceName, size: zipBytes.length, sha256: sha(zipBytes), downloadUrl: `https://github.com/edydex/libre.show/releases/download/v${VERSION}/${sourceName}` } }));
   return { root, projectDir, receipts, sourceArchive, sourceReceipt };
 }
 

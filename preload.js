@@ -476,6 +476,7 @@ contextBridge.exposeInMainWorld('api', {
     authorizationId: request?.authorizationId
   }),
   disconnectCommunity: () => ipcRenderer.invoke('community:disconnect'),
+  useLibreShowLayout: () => ipcRenderer.invoke('libreShow:setLayout', 'libre-show'),
   syncCommunitySongs: () => ipcRenderer.invoke('community:songs:sync'),
   syncCommunitySermons: () => ipcRenderer.invoke('community:sermons:sync'),
   listCommunityServiceDocuments: (request = {}) =>
@@ -1691,3 +1692,45 @@ contextBridge.exposeInMainWorld('pathUtils', {
     return filePathToUrl(filePath);
   }
 });
+
+// libre.show's window (the web app's UI, served from libreshow://app/) also gets the desktop's
+// church and member. The sign-in itself never leaves the main process.
+if (globalThis.location?.protocol === 'libreshow:') {
+  contextBridge.exposeInMainWorld('libreShowHost', {
+    state: () => ipcRenderer.invoke('libreShow:state'),
+    refresh: () => ipcRenderer.invoke('libreShow:refresh'),
+    useLocally: () => ipcRenderer.invoke('libreShow:useLocally'),
+    signIn: () => ipcRenderer.invoke('libreShow:signIn'),
+    cancelSignIn: () => ipcRenderer.invoke('libreShow:signInCancel'),
+    signOut: () => ipcRenderer.invoke('libreShow:signOut'),
+    setLayout: layout => ipcRenderer.invoke('libreShow:setLayout', layout),
+    setPowerPoint: enabled => ipcRenderer.invoke('libreShow:setPowerPoint', enabled === true),
+    sendNow: () => ipcRenderer.invoke('libreShow:sendNow'),
+    screens: () => ipcRenderer.invoke('libreShow:screens'),
+    takeOpenedFiles: () => ipcRenderer.invoke('libreShow:takeOpenedFiles'),
+    onOpenedFiles: callback => {
+      const listener = () => callback();
+      ipcRenderer.on('libreShow:openedFiles', listener);
+      return () => ipcRenderer.removeListener('libreShow:openedFiles', listener);
+    },
+    showInstall: syncId => ipcRenderer.invoke('libreShow:show:install', { syncId: String(syncId || '') }),
+    showPlan: (request = {}) => ipcRenderer.invoke('libreShow:show:plan', {
+      sourceMode: request?.sourceMode,
+      leftOutScreenIds: Array.isArray(request?.leftOutScreenIds) ? request.leftOutScreenIds : [],
+      testOutput: request?.testOutput === true,
+      mode: request?.mode,
+      singleRoleId: request?.singleRoleId,
+      decisions: request?.decisions
+    }),
+    onState: callback => {
+      const listener = (_event, state) => callback(state);
+      ipcRenderer.on('libreShow:stateChanged', listener);
+      return () => ipcRenderer.removeListener('libreShow:stateChanged', listener);
+    },
+    onChange: callback => {
+      const listener = (_event, change) => callback(change);
+      ipcRenderer.on('libreShow:changed', listener);
+      return () => ipcRenderer.removeListener('libreShow:changed', listener);
+    }
+  });
+}

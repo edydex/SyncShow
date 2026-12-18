@@ -1,6 +1,7 @@
 {
   "name": "sync-show",
-  "version": "2.2.0-preview.1",
+  "productName": "libre.show",
+  "version": "2.3.0-preview.1",
   "description": "libre.show: synchronized configurable presentation outputs for church services",
   "main": "main.js",
   "scripts": {
@@ -9,7 +10,7 @@
     "dev": "electron . --dev",
     "dev:linux": "electron . --no-sandbox --dev",
     "check": "node scripts/check-js.js",
-    "test": "node --test",
+    "test": "node --test \"test/**/*.?(c|m)js\"",
     "test:live-cue-navigation-electron": "node scripts/verify-live-cue-navigation-electron.js",
     "test:native-electron-rehearsal": "node scripts/verify-native-weekly-electron-rehearsal.js",
     "test:screen-recognition-electron": "node scripts/verify-screen-recognition-electron.js",
@@ -137,6 +138,22 @@
     "appImage": {
       "artifactName": "${productName}-${version}.AppImage"
     },
+    "fileAssociations": [
+      {
+        "ext": "libreshow",
+        "name": "libre.show service",
+        "description": "libre.show service",
+        "mimeType": "application/x-libreshow",
+        "role": "Editor"
+      },
+      {
+        "ext": "syncshow-service",
+        "name": "SyncShow service",
+        "description": "SyncShow service (older libre.show)",
+        "mimeType": "application/x-syncshow-service",
+        "role": "Editor"
+      }
+    ],
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,

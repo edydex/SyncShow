@@ -110,3 +110,15 @@ JPEG XL, Highway, Wuffs and zlib inputs. FreeType is used under its FreeType
 license; no GPL alternative is selected. These libraries may also be replaced
 with ABI-compatible native addons. Their permissive terms do not require a
 relinking test or original object files.
+
+## Sources kept on the source mirror
+
+When an upstream copy changes under the same address, the exact archive a release was built from
+is kept on the `source-mirror` release of this repository, with the same size and SHA-256 pinned
+in `inputs.json`:
+
+- `imagequant` 2.4.1: lovell/libimagequant moved its v2.4.1 tag to newer code on 2026-11-24. The
+  pinned archive (45,792 bytes, SHA-256 `47d2a84b…dfb`) was taken from the v2.1.2-preview.2
+  corresponding-sources ZIP and is served from
+  `https://github.com/edydex/libre.show/releases/download/source-mirror/imagequant-2.4.1-47d2a84b7b10.archive`.
+

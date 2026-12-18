@@ -62,6 +62,25 @@ Run the repository test/check scripts before packaging; see `package.json` for t
 - `src/renderer/display.js` - Presentation display rendering
 - `src/services/converter/` - Node.js PPTX to JPEG conversion module
 
+## libre.show's window (2.3)
+
+- The control window shows the libre.show web app's UI, built in the libre.church repo
+  (`npm run build:desktop`) and copied here by `node scripts/vendor-libre-show-ui.js` into
+  `assets/libre-show-ui/` (with `SOURCE_COMMIT`). It is served from `libreshow://app/`
+  (`src/services/libre-show/UiProtocol.js`); the classic panel (`src/renderer/index.html`) stays
+  available from Settings → Layout, and its "New layout" button comes back.
+- The window's requests to the church server (`libreshow://app/api/…`) are answered by
+  `LocalShowApi`: services are kept on the computer and synced when the church answers (offline
+  saves are sent later and combined with the web editor's merge, vendored as `vendor/merge.mjs`);
+  other reads are kept as they last came; `warm()` keeps upcoming services and the libraries ready
+  for Sunday. The church sign-in stays in main. On this computer alone, the same addresses are
+  answered only from here (songs via `LocalSongs`).
+- Show from the window uses the classic steps: `libreShow:show:install`, `prepare:projects:publish`,
+  `libreShow:show:plan` (`ShowPlanner`, the classic readiness rules) and `display:start`.
+- Only the classic page and `libreshow://app` are trusted control frames (`isControlRendererUrl`).
+- Electron rehearsals with an isolated test profile open the classic layout unless
+  `SYNCSHOW_TEST_LAYOUT=libre-show`.
+
 ## Converter Module
 
 The converter (`src/services/converter/`) handles PPTX to JPEG conversion:

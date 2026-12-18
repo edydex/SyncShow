@@ -233,7 +233,7 @@
     },
     {
       "id": "imagequant",
-      "url": "https://github.com/lovell/libimagequant/archive/v2.4.1.tar.gz",
+      "url": "https://github.com/edydex/libre.show/releases/download/source-mirror/imagequant-2.4.1-47d2a84b7b10.archive",
       "version": "2.4.1",
       "sha256": "47d2a84b7b1052975c9d50a3d4e3cacbf57b43d84a4c3131210848ead9964dfb",
       "bytes": 45792,

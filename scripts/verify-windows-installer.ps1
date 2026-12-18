@@ -34,12 +34,13 @@ if ($MyInvocation.InvocationName -eq '.') { return }
 if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_OS -ne 'Windows' -or -not $IsWindows -or -not $env:RUNNER_TEMP) {
   throw 'Actual installation smoke is restricted to disposable GitHub Windows runners.'
 }
-if (Get-Process -Name SyncShow -ErrorAction SilentlyContinue) { throw 'Refusing to replace a running SyncShow installation.' }
-
 $projectRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $dist = [IO.Path]::GetFullPath((Join-Path $projectRoot $DistributionRoot))
 $manifest = Get-Content (Join-Path $projectRoot 'package.json') -Raw | ConvertFrom-Json
-$installer = Join-Path $dist "SyncShow Setup $($manifest.version).exe"
+# The app is called libre.show since 2.2 (its program is libre.show.exe).
+$productName = if ($manifest.productName) { $manifest.productName } else { $manifest.build.productName }
+if (Get-Process -Name $productName -ErrorAction SilentlyContinue) { throw "Refusing to replace a running $productName installation." }
+$installer = Join-Path $dist "$productName Setup $($manifest.version).exe"
 $originalReceiptPath = Join-Path $dist 'packaged-launch-win32-x64.json'
 $originalReceiptBytes = [IO.File]::ReadAllBytes($originalReceiptPath)
 $originalReceipt = [Text.Encoding]::UTF8.GetString($originalReceiptBytes) | ConvertFrom-Json
@@ -57,8 +58,8 @@ try {
   Invoke-BoundedInstaller $installer "/S /currentuser --no-desktop-shortcut /D=$installRoot"
   $installed = $true
   Assert-IsolatedInstallPath $env:RUNNER_TEMP $installRoot
-  if (Get-Process -Name SyncShow -ErrorAction SilentlyContinue) { throw 'The silent installer unexpectedly launched the normal app profile.' }
-  foreach ($relative in @('SyncShow.exe', 'resources/app.asar')) {
+  if (Get-Process -Name $productName -ErrorAction SilentlyContinue) { throw 'The silent installer unexpectedly launched the normal app profile.' }
+  foreach ($relative in @("$productName.exe", 'resources/app.asar')) {
     $expected = Join-Path $unpackedRoot $relative
     $actual = Join-Path $installRoot $relative
     if (-not (Test-Path -LiteralPath $actual -PathType Leaf) -or
@@ -86,12 +87,12 @@ try {
   Assert-IsolatedInstallPath $env:RUNNER_TEMP $installRoot
   # Kill only a process from this exact temporary install, if a failed launch
   # left one behind. Never use a global taskkill by application name.
-  Get-Process -Name SyncShow -ErrorAction SilentlyContinue | ForEach-Object {
-    if ($_.Path -and [IO.Path]::GetFullPath($_.Path).Equals((Join-Path $installRoot 'SyncShow.exe'), [StringComparison]::OrdinalIgnoreCase)) {
+  Get-Process -Name $productName -ErrorAction SilentlyContinue | ForEach-Object {
+    if ($_.Path -and [IO.Path]::GetFullPath($_.Path).Equals((Join-Path $installRoot "$productName.exe"), [StringComparison]::OrdinalIgnoreCase)) {
       Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue
     }
   }
-  $uninstaller = Join-Path $installRoot 'Uninstall SyncShow.exe'
+  $uninstaller = Join-Path $installRoot "Uninstall $productName.exe"
   if (Test-Path -LiteralPath $uninstaller -PathType Leaf) {
     # Explicitly keep application data. _?= disables NSIS's asynchronous
     # self-copy so the bounded process wait covers actual uninstallation.
