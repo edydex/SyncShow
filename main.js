@@ -7941,13 +7941,11 @@ function startLibreShowHost() {
     controlContents: () => (controlWindow && !controlWindow.isDestroyed() ? controlWindow.webContents : null),
     core: require('./packages/service-core'),
     offlineAnswer: request => resolveOfflinePlannerRequest(request),
+    // As the church server measures a picture: its stored size and its EXIF orientation (1 when none).
     inspectAsset: async (bytes, mediaType) => {
       if (!/^image\//.test(mediaType)) return {};
       const meta = await require('sharp')(bytes).metadata();
-      const turned = [5, 6, 7, 8].includes(meta.orientation);
-      const width = turned ? meta.height : meta.width;
-      const height = turned ? meta.width : meta.height;
-      return { width: width || null, height: height || null, orientation: width && height ? (width >= height ? 'landscape' : 'portrait') : null };
+      return { width: meta.width || null, height: meta.height || null, orientation: Number.isSafeInteger(meta.orientation) ? meta.orientation : 1 };
     },
     powerPointInUse: () => Boolean(activeVenueProfile?.localServiceFolder) || fs.existsSync(path.join(app.getPath('userData'), 'slide-cache')),
     showLayout: () => {

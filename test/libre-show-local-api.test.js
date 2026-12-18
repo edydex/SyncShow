@@ -214,11 +214,60 @@ test('on this computer alone: services are made, saved and listed here only', as
   const list = await call('GET', 'community/service-documents');
   assert.deepEqual(list.body.items.map(item => item.title), ['Here only, renamed']);
   const me = await call('POST', 'community/me', {});
-  assert.deepEqual(me.body.permissions, ['services']);
+  assert.deepEqual(me.body.permissions, ['services', 'songs']);
   const editing = await call('GET', 'community/service-documents/service-local-1/editing?tab=abc');
   assert.equal(editing.status, 404, 'editing together needs a church');
   assert.equal(church.puts, 0);
   assert.equal(church.seenAuthorization.size, 0, 'nothing went to any church');
+});
+
+test('a copy is kept ready for Sunday: upcoming services and their pictures open with no internet', async () => {
+  const { api, church, call } = setup();
+  const bytes = Buffer.from('a picture for Sunday');
+  const assetId = `sha256:${sha256(bytes)}`;
+  church.assets.set(assetId, bytes);
+  const blank = await churchService(church, 'service-soon', 'Next Sunday');
+  const source = edited(blank, project => { project.assets = { [assetId]: { id: assetId, kind: 'image', mediaType: 'image/png', sha256: sha256(bytes), fileName: 'sunday.png', storedName: `${sha256(bytes)}.png`, size: bytes.length, width: 1, height: 1, orientation: 1, createdAt: '2026-12-17T00:00:00.000Z' } }; });
+  church.services.set('service-soon', { ...blank, revision: sha256(source), documentSource: source });
+  const realFetch = church.fetch;
+  api.fetch = async (url, options = {}) => {
+    const route = new URL(url).pathname.replace(/^\/api\//, '');
+    const asset = /^community\/service-documents\/[^/]+\/assets\/(.+)$/.exec(route);
+    if (asset && church.online) return new Response(church.assets.get(decodeURIComponent(asset[1])), { headers: { 'Content-Type': 'image/png' } });
+    return realFetch(url, options);
+  };
+  const space = await api.currentSpace();
+  const result = await api.warm(space, { now: new Date('2026-12-17T12:00:00Z') });
+  assert.equal(result.kept, 1);
+  church.online = false;
+  const view = await call('GET', 'community/service-documents/service-soon');
+  assert.equal(view.status, 200);
+  assert.equal(await space.store.hasAsset(assetId), true, 'its picture is on this computer');
+});
+
+test('on this computer alone: songs are made, listed, found by the editor, changed and kept', async () => {
+  const { call } = setup({ kind: 'local' });
+  const made = await call('POST', 'songs?depth=0', { title: 'Amazing Grace', russianTitle: 'О благодать', authors: ['John Newton'],
+    lyrics: 'Verse 1\nAmazing grace, how sweet the sound\nThat saved a wretch like me\n\nI once was lost\nBut now am found\nChorus\nMy chains are gone', russianLyrics: 'Куплет 1\nО благодать', tags: ['Communal'] });
+  assert.equal(made.status, 201);
+  const id = made.body.doc.id;
+  assert.match(id, /^local-song-/);
+  const list = await call('GET', 'songs?depth=0&limit=2000&sort=title');
+  assert.deepEqual(list.body.docs.map(song => song.title), ['Amazing Grace']);
+  const read = await call('GET', `songs/${id}?depth=0`);
+  assert.equal(read.body.lyrics, 'Verse 1\nAmazing grace, how sweet the sound\nThat saved a wretch like me\n\nI once was lost\nBut now am found\n\nChorus\nMy chains are gone');
+  assert.equal(read.body.russianLyrics, 'Куплет 1\nО благодать');
+  assert.deepEqual(read.body.tags, ['Communal']);
+  const library = await call('GET', 'community/service-documents/library/songs');
+  assert.deepEqual(library.body.items.map(item => [item.title, item.russianTitle]), [['Amazing Grace', 'О благодать']]);
+  const item = await call('GET', `community/service-documents/library/songs/${id}`);
+  assert.equal(item.body.item.syncDocuments.length, 2, 'each language is its own song document, as the church keeps them');
+  const changed = await call('PATCH', `songs/${id}?depth=0`, { title: 'Amazing Grace (My Chains Are Gone)' });
+  assert.equal(changed.body.doc.title, 'Amazing Grace (My Chains Are Gone)');
+  assert.equal(changed.body.doc.lyrics, read.body.lyrics, 'words not sent stay as they were');
+  const archived = await call('PATCH', `songs/${id}?depth=0`, { status: 'archived' });
+  assert.equal(archived.status, 200);
+  assert.deepEqual((await call('GET', 'songs?depth=0')).body.docs, []);
 });
 
 test('the church’s sign-in is only ever sent to the church, never back to the window', async () => {

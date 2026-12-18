@@ -17,6 +17,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const { ServiceDocumentStore, requireSyncId, sha256 } = require('./ServiceDocumentStore');
 const { ResponseCache } = require('./ResponseCache');
+const { LocalSongs } = require('./LocalSongs');
 
 const REQUEST_TIMEOUT_MS = 8000;
 const ASSET_TIMEOUT_MS = 180000;
@@ -69,7 +70,9 @@ class LocalShowApi {
    * @param {(bytes: Buffer, mediaType: string) => Promise<object>} [options.inspectAsset]
    * @param {(event: object) => void} [options.onChange]
    */
-  constructor({ rootPath, getScope, core, loadMerge, fetch: fetchImpl = globalThis.fetch, offlineAnswer = null, inspectAsset = null, onChange = () => {}, log = console }) {
+  constructor({ rootPath, getScope, core, loadMerge, fetch: fetchImpl = globalThis.fetch, offlineAnswer = null, inspectAsset = null, onChange = () => {}, log = console, localSongsRoot = null }) {
+    // On this computer alone, songs are kept here (with the classic layout's own songs).
+    this.localSongs = new LocalSongs({ rootPath: localSongsRoot || path.join(rootPath, 'local', 'songs') });
     this.rootPath = rootPath;
     this.getScope = getScope;
     this.core = core;
@@ -131,7 +134,7 @@ class LocalShowApi {
     space.offlineSince = null;
     if (was) {
       this.onChange({ type: 'connection', online: true });
-      void this.pushPending(space);
+      void this.pushPending(space).then(() => this.warm(space)).catch(() => {});
     }
   }
 
@@ -210,12 +213,14 @@ class LocalShowApi {
   // ── Who is signed in ─────────────────────────────────────────────────────────────────────────
 
   me(space) {
-    if (space.kind !== 'church') return json({ name: '', initials: '', photoUrl: null, permissions: ['services'] });
+    if (space.kind !== 'church') return json({ name: '', initials: '', photoUrl: null, permissions: ['services', 'songs'] });
     const account = space.connection.account || {};
     const name = String(account.displayName || account.name || account.email || '');
     const permissions = [];
     if (space.connection.canWriteServiceDocuments || space.connection.canReadServiceDocuments) permissions.push('services');
-    if (space.connection.canWriteSongs) permissions.push('songs');
+    // The song library's own page needs the church's member sign-in, which a paired computer
+    // doesn't have; songs are still found and added to services from the editor.
+
     if (space.connection.canWriteSermons) permissions.push('sermons');
     return json({ name, initials: initialsOf(name), photoUrl: null, permissions });
   }
@@ -567,6 +572,76 @@ class LocalShowApi {
     return new Response(bytes, { headers: { 'Content-Type': mediaType, 'Cache-Control': 'no-store' } });
   }
 
+  // ── A copy ready for Sunday ──────────────────────────────────────────────────────────────────
+
+  /**
+   * Keeps a copy of what Show needs with no internet: the services from a week ago to five weeks
+   * ahead with their pictures and videos, and the libraries (songs, the Bible, templates, Media,
+   * sermons). Runs quietly when the church answers; stops at the first sign it doesn't.
+   */
+  async warm(space = null, { now: today = new Date(), songsToo = false } = {}) {
+    space ||= await this.currentSpace();
+    if (!space || space.kind !== 'church' || !this.online(space)) return { kept: 0 };
+    if (space.warming) return space.warming;
+    const read = route => this.handle(new Request(`libreshow://app/api/${route}`));
+    space.warming = (async () => {
+      let kept = 0;
+      try {
+        const list = await this.listServices(space);
+        if (!list.ok || !this.online(space)) return { kept };
+        const { items = [] } = await list.json();
+        const from = new Date(today.getTime() - 7 * 86400000).toISOString().slice(0, 10);
+        const until = new Date(today.getTime() + 35 * 86400000).toISOString().slice(0, 10);
+        for (const item of items.filter(entry => entry.serviceDate >= from && entry.serviceDate <= until && entry.status !== 'archived' && entry.status !== 'cancelled')) {
+          if (!this.online(space)) break;
+          const { base } = await space.store.read(item.syncId);
+          if (base?.serviceDocument?.revision !== item.revision) await this.readService(space, item.syncId).catch(() => null);
+          const view = await this.localView(space, item.syncId);
+          if (!view) continue;
+          let project;
+          try { project = this.projectOf(view.serviceDocument); } catch { continue; }
+          for (const [assetId, asset] of Object.entries(project.assets || {})) {
+            if (!this.online(space)) break;
+            const keptId = asset?.sha256 ? `sha256:${asset.sha256}` : assetId;
+            if (await space.store.hasAsset(keptId)) continue;
+            await this.readAsset(space, item.syncId, keptId, `community/service-documents/${encodeURIComponent(item.syncId)}/assets/${encodeURIComponent(assetId)}`).catch(() => null);
+          }
+          kept += 1;
+        }
+        for (const route of ['community/service-documents/library/bible-passage', 'community/service-documents/library/media', 'community/sermon-presentations']) {
+          if (!this.online(space)) break;
+          await read(route).catch(() => null);
+        }
+        // Templates, and the pictures they hold.
+        const slides = this.online(space) ? await read('community/service-documents/library/slides').catch(() => null) : null;
+        if (slides?.ok) {
+          const { items: templates = [] } = await slides.json().catch(() => ({}));
+          for (const template of templates) {
+            if (!this.online(space)) break;
+            let project;
+            try { project = this.core.parseHeritageServiceDocumentSource(template.documentSource, { requireCanonical: false }).project; } catch { continue; }
+            for (const [assetId, asset] of Object.entries(project.assets || {})) {
+              const keptId = asset?.sha256 ? `sha256:${asset.sha256}` : assetId;
+              if (await space.store.hasAsset(keptId)) continue;
+              await this.readAsset(space, null, keptId, `community/service-documents/library/slides/${encodeURIComponent(template.id)}/assets/${encodeURIComponent(assetId)}`).catch(() => null);
+            }
+          }
+        }
+        // Songs: the list always; each song's words now and then (there can be hundreds).
+        const songs = this.online(space) ? await read('community/service-documents/library/songs').catch(() => null) : null;
+        if (songs?.ok && songsToo) {
+          const { items: library = [] } = await songs.json().catch(() => ({}));
+          for (const song of library.slice(0, 3000)) {
+            if (!this.online(space)) break;
+            await read(`community/service-documents/library/songs/${encodeURIComponent(song.syncId)}`).catch(() => null);
+          }
+        }
+        return { kept };
+      } finally { space.warming = null; }
+    })();
+    return space.warming;
+  }
+
   // ── Everything else ──────────────────────────────────────────────────────────────────────────
 
   /** Live connections (editing together, the live link) and sharing: only with the church there. */
@@ -618,11 +693,23 @@ class LocalShowApi {
     return this.offlineAnswer(request);
   }
 
-  /** On this computer alone: what the library has here (more arrives in later steps). */
+  /** On this computer alone: the songs kept here, the Bibles on this computer, and empty lists. */
   async localResource(space, method, route, url, bodyText) {
+    const songs = this.localSongs;
+    const parse = () => { try { return JSON.parse(bodyText || '{}'); } catch { throw Object.assign(new Error('That request could not be read.'), { status: 400 }); } };
+    if (method === 'GET' && route === 'community/service-documents/library/songs') return json({ schemaVersion: 1, items: await songs.libraryList() });
+    const librarySong = /^community\/service-documents\/library\/songs\/([^/]+)(\/layout)?$/.exec(route);
+    if (librarySong && method === 'GET' && !librarySong[2]) return json({ schemaVersion: 1, item: await songs.read(decodeURIComponent(librarySong[1])) });
+    if (librarySong && method === 'POST' && librarySong[2]) return json({ schemaVersion: 1, saved: false });
+    if (route === 'songs') {
+      if (method === 'GET') { const docs = (await songs.all()).map(item => songs.record(item)); return json({ docs, totalDocs: docs.length }); }
+      if (method === 'POST') return json({ doc: songs.record(await songs.create(parse())) }, 201);
+    }
+    const song = /^songs\/([^/]+)$/.exec(route);
+    if (song && method === 'GET') return json(songs.record(await songs.read(decodeURIComponent(song[1]))));
+    if (song && method === 'PATCH') return json({ doc: songs.record(await songs.update(decodeURIComponent(song[1]), parse())) });
     const offline = await this.answerOffline(method, route, url, bodyText);
     if (offline) return offline;
-    if (method === 'GET' && route === 'community/service-documents/library/songs') return json({ schemaVersion: 1, items: [] });
     if (method === 'GET' && route === 'community/service-documents/library/slides') return json({ schemaVersion: 1, items: [] });
     if (method === 'GET' && route === 'community/sermon-presentations') return json({ schemaVersion: 1, items: [], mayChoosePreacher: false, people: [] });
     if (method === 'GET' && route === 'community/service-sharing/shared-with-me') return json({ schemaVersion: 1, items: [] });

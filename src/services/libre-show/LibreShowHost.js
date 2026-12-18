@@ -58,6 +58,7 @@ class LibreShowHost {
       offlineAnswer: options.offlineAnswer || null,
       inspectAsset: options.inspectAsset || null,
       onChange: event => this.changed(event),
+      localSongsRoot: path.join(options.userDataPath, 'local-presentation-songs'),
       log: options.log || console
     });
     this.handler = createLibreShowHandler({ rootPath: options.uiRoot, api: request => this.api.handle(request) });
@@ -189,9 +190,19 @@ class LibreShowHost {
     });
   }
 
-  /** Keeps sending what was saved here while offline. */
+  /** Keeps sending what was saved here while offline, and keeps a copy ready for Sunday. */
   start() {
     if (this.pushTimer) return;
+    let songsWarmedAt = 0;
+    const warm = () => {
+      const songsToo = Date.now() - songsWarmedAt > 12 * 3600000;
+      return this.api.warm(null, { songsToo })
+        .then(() => { if (songsToo) songsWarmedAt = Date.now(); })
+        .catch(error => this.options.log?.warn?.('[libre.show] Keeping a copy failed:', error?.message));
+    };
+    setTimeout(warm, 15000).unref?.();
+    this.warmTimer = setInterval(warm, 30 * 60000);
+    this.warmTimer.unref?.();
     this.pushTimer = setInterval(() => {
       void (async () => {
         const space = await this.api.currentSpace().catch(() => null);
