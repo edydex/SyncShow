@@ -66,6 +66,7 @@ function recordScreenDiagnostics(reason, details = {}) {
 }
 
 const SERMON_RECORDING_PLAYBACK_SCHEME = 'syncshow-sermon-media';
+const libreShowUi = require('./src/services/libre-show/UiProtocol');
 if (typeof protocol?.registerSchemesAsPrivileged === 'function') {
   protocol.registerSchemesAsPrivileged([{
     scheme: SERMON_RECORDING_PLAYBACK_SCHEME,
@@ -74,8 +75,13 @@ if (typeof protocol?.registerSchemesAsPrivileged === 'function') {
       standard: true,
       stream: true
     }
+  }, {
+    // libre.show's window: the web app's UI built into this app (see LibreShowHost).
+    scheme: libreShowUi.LIBRE_SHOW_SCHEME,
+    privileges: libreShowUi.LIBRE_SHOW_PRIVILEGES
   }]);
 }
+let libreShowHost = null;
 
 // Native UI smoke tests must never share the church's normal application
 // profile. This override is inert unless the caller supplies both its explicit
@@ -575,13 +581,15 @@ const COMMUNITY_PERIODIC_SYNC_MAX_MS = 30 * 60 * 1000;
 const COMMUNITY_SERMON_PUBLICATION_VERSION_LIMIT = 1000;
 
 const controlRendererUrl = pathToFileURL(path.join(__dirname, 'src', 'renderer', 'index.html')).href;
+// The control window shows either the classic panel (this file) or libre.show's window.
+const isControlRendererUrl = url => url === controlRendererUrl || libreShowUi.isLibreShowUrl(url);
 
 function requireControlSender(event) {
   if (!controlWindow
     || controlWindow.isDestroyed()
     || event.sender !== controlWindow.webContents
     || event.senderFrame !== event.sender.mainFrame
-    || event.senderFrame?.url !== controlRendererUrl) {
+    || !isControlRendererUrl(event.senderFrame?.url)) {
     throw new Error('This operation is only available from the libre.show control window');
   }
 }
@@ -592,7 +600,7 @@ function isControlSender(event) {
     && !controlWindow.isDestroyed()
     && event.sender === controlWindow.webContents
     && event.senderFrame === event.sender.mainFrame
-    && event.senderFrame?.url === controlRendererUrl
+    && isControlRendererUrl(event.senderFrame?.url)
   );
 }
 
@@ -4653,6 +4661,9 @@ async function communityStatusPayload({ refreshCapabilities = false } = {}) {
 }
 
 async function notifyCommunityStatusChanged() {
+  // libre.show's window follows the connection: connecting, disconnecting, reconnecting.
+  libreShowHost?.forget();
+  libreShowHost?.broadcast().catch(() => {});
   if (!controlWindow || controlWindow.isDestroyed()) return;
   try {
     controlWindow.webContents.send(
@@ -7918,6 +7929,33 @@ function layoutCommunityPlannerView(request = {}) {
   return communityPlannerStatePayload();
 }
 
+/** libre.show's window: its files, its answers to the church's addresses, and its settings. */
+function startLibreShowHost() {
+  const { LibreShowHost } = require('./src/services/libre-show/LibreShowHost');
+  libreShowHost = new LibreShowHost({
+    userDataPath: app.getPath('userData'),
+    uiRoot: path.join(__dirname, 'assets', 'libre-show-ui'),
+    connectionSummary: () => currentCommunityConnectionSummary({ refreshCapabilities: false }),
+    connectionWithToken: async id => (await getCommunityServices()).connectionStore.getConnection(id),
+    connectionExpired: connection => communityConnectionExpired(connection),
+    controlContents: () => (controlWindow && !controlWindow.isDestroyed() ? controlWindow.webContents : null),
+    core: require('./packages/service-core'),
+    offlineAnswer: request => resolveOfflinePlannerRequest(request),
+    inspectAsset: async (bytes, mediaType) => {
+      if (!/^image\//.test(mediaType)) return {};
+      const meta = await require('sharp')(bytes).metadata();
+      const turned = [5, 6, 7, 8].includes(meta.orientation);
+      const width = turned ? meta.height : meta.width;
+      const height = turned ? meta.width : meta.height;
+      return { width: width || null, height: height || null, orientation: width && height ? (width >= height ? 'landscape' : 'portrait') : null };
+    },
+    powerPointInUse: () => Boolean(activeVenueProfile?.localServiceFolder) || fs.existsSync(path.join(app.getPath('userData'), 'slide-cache'))
+  });
+  libreShowHost.register(ipcMain, requireControlSender);
+  protocol.handle(libreShowUi.LIBRE_SHOW_SCHEME, request => libreShowHost.handler(request));
+  libreShowHost.start();
+}
+
 function createControlWindow() {
   controlSettingsDraftState = { dirty: false, saving: false };
   controlWindow = new BrowserWindow({
@@ -7936,10 +7974,11 @@ function createControlWindow() {
     show: false
   });
 
-  controlWindow.loadFile(path.join(__dirname, 'src', 'renderer', 'index.html'));
+  if (libreShowHost?.usesLibreShowLayout()) controlWindow.loadURL(libreShowHost.windowUrl());
+  else controlWindow.loadFile(path.join(__dirname, 'src', 'renderer', 'index.html'));
   controlWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   controlWindow.webContents.on('will-navigate', (event, url) => {
-    if (url !== controlRendererUrl) event.preventDefault();
+    if (!isControlRendererUrl(url)) event.preventDefault();
   });
 
   controlWindow.once('ready-to-show', () => {
@@ -28305,6 +28344,7 @@ if (!hasSingleInstanceLock) {
     // Ensure cache directory exists now that app is ready
     ensureCacheDir();
     registerSermonRecordingPlaybackProtocol();
+    startLibreShowHost();
     loadAndApplyUserSettings();
     await applyConfirmedSermonSourceCleanupAtStartup();
     await restoreCurrentPreparedService();

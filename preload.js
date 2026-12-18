@@ -1691,3 +1691,26 @@ contextBridge.exposeInMainWorld('pathUtils', {
     return filePathToUrl(filePath);
   }
 });
+
+// libre.show's window (the web app's UI, served from libreshow://app/) also gets the desktop's
+// church and member. The sign-in itself never leaves the main process.
+if (globalThis.location?.protocol === 'libreshow:') {
+  contextBridge.exposeInMainWorld('libreShowHost', {
+    state: () => ipcRenderer.invoke('libreShow:state'),
+    refresh: () => ipcRenderer.invoke('libreShow:refresh'),
+    useLocally: () => ipcRenderer.invoke('libreShow:useLocally'),
+    setLayout: layout => ipcRenderer.invoke('libreShow:setLayout', layout),
+    setPowerPoint: enabled => ipcRenderer.invoke('libreShow:setPowerPoint', enabled === true),
+    sendNow: () => ipcRenderer.invoke('libreShow:sendNow'),
+    onState: callback => {
+      const listener = (_event, state) => callback(state);
+      ipcRenderer.on('libreShow:stateChanged', listener);
+      return () => ipcRenderer.removeListener('libreShow:stateChanged', listener);
+    },
+    onChange: callback => {
+      const listener = (_event, change) => callback(change);
+      ipcRenderer.on('libreShow:changed', listener);
+      return () => ipcRenderer.removeListener('libreShow:changed', listener);
+    }
+  });
+}
