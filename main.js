@@ -7954,6 +7954,79 @@ function startLibreShowHost() {
   libreShowHost.register(ipcMain, requireControlSender);
   protocol.handle(libreShowUi.LIBRE_SHOW_SCHEME, request => libreShowHost.handler(request));
   libreShowHost.start();
+  registerLibreShowShow();
+}
+
+/** The roles Show has loaded, as app:getState lists them for the classic panel. */
+function loadedPresentationSummary() {
+  return Object.fromEntries((activeVenueProfile?.inputRoles || [])
+    .filter(role => role.kind === 'deck')
+    .map(role => [role.id, appState.presentations[role.id]
+      ? { loaded: true, slideCount: appState.presentations[role.id].slideCount, presentationScreenId: appState.presentations[role.id].presentationScreenId || null }
+      : null]));
+}
+
+/**
+ * libre.show's window starts the screens with the same steps as the classic panel: the service
+ * (from the copy kept here) is put in the project store, published by prepare:projects:publish,
+ * planned here with the classic rules, and started by display:start.
+ */
+function registerLibreShowShow() {
+  ipcMain.handle('libreShow:show:install', async (event, request = {}) => {
+    requireControlSender(event);
+    const syncId = String(request?.syncId || '');
+    const { api } = libreShowHost;
+    const space = await api.currentSpace();
+    if (!space) failMainOperation('LIBRE_SHOW_NOT_SET_UP', 'Choose your church, or this computer only, first.');
+    // The latest copy: the church's when it answers, else the one kept here.
+    await api.readService(space, syncId).catch(() => null);
+    const view = await api.localView(space, syncId);
+    if (!view) failMainOperation('SERVICE_NOT_FOUND', 'This service isn’t on this computer yet. Connect to the internet once to keep a copy here.');
+    const { project } = require('./packages/service-core').parseHeritageServiceDocumentSource(view.serviceDocument.documentSource, { requireCanonical: false });
+    const assetBuffers = new Map();
+    const missing = [];
+    for (const [assetId, asset] of Object.entries(project.assets || {})) {
+      const keptId = asset?.sha256 ? `sha256:${asset.sha256}` : assetId;
+      if (!(await space.store.hasAsset(keptId)) && space.kind === 'church') {
+        await api.readAsset(space, syncId, keptId, `community/service-documents/${encodeURIComponent(syncId)}/assets/${encodeURIComponent(assetId)}`).catch(() => null);
+      }
+      if (await space.store.hasAsset(keptId)) assetBuffers.set(assetId, await fs.promises.readFile(space.store.assetPath(keptId)));
+      else missing.push(assetId);
+    }
+    if (missing.length) failMainOperation('SERVICE_ASSETS_MISSING', `${missing.length === 1 ? 'A picture or video' : `${missing.length} pictures or videos`} of this service ${missing.length === 1 ? 'isn’t' : 'aren’t'} on this computer yet. Connect to the internet once to keep them here.`);
+    const store = getPrepareServices().serviceProjectStore;
+    const existing = await store.read(project.id).catch(() => null);
+    const loaded = installedServiceHandoff()?.project;
+    const installed = await store.installSharedSnapshot(project, { expectedRevisionId: existing?.revisionId ?? null, reason: 'community-snapshot', assetBuffers });
+    return {
+      projectId: installed.project?.id || project.id,
+      revisionId: installed.revisionId,
+      alreadyLoaded: Boolean(loaded && loaded.id === (installed.project?.id || project.id) && loaded.revisionId === installed.revisionId)
+    };
+  });
+
+  ipcMain.handle('libreShow:show:plan', async (event, request = {}) => {
+    requireControlSender(event);
+    updateDisplayList();
+    const { planShowStart } = require('./src/services/libre-show/ShowPlanner');
+    const native = Object.values(appState.presentations).find(presentation => presentation?.renderer === 'native-cue');
+    const plan = planShowStart({
+      profile: activeVenueProfile || {},
+      displays: appState.displays,
+      presentations: loadedPresentationSummary(),
+      presentationScreens: native?.presentationScreens || null,
+      loadMode: request?.sourceMode === 'pptx' ? 'pptx' : 'syncshow',
+      leftOutScreenIds: Array.isArray(request?.leftOutScreenIds) ? request.leftOutScreenIds.map(String) : [],
+      testOutput: request?.testOutput === true,
+      testOutputSettings: readTestOutputSettings(),
+      mode: request?.mode,
+      singleRoleId: request?.singleRoleId ? String(request.singleRoleId) : null,
+      serviceOutputDecisions: request?.decisions && typeof request.decisions === 'object' ? request.decisions : {}
+    });
+    const handoff = installedServiceHandoff()?.project;
+    if (plan.request.sourceMode === 'syncshow' && handoff) Object.assign(plan.request, { expectedProjectId: handoff.id, expectedRevisionId: handoff.revisionId });
+    return plan;
+  });
 }
 
 function createControlWindow() {

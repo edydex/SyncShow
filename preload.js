@@ -1702,6 +1702,15 @@ if (globalThis.location?.protocol === 'libreshow:') {
     setLayout: layout => ipcRenderer.invoke('libreShow:setLayout', layout),
     setPowerPoint: enabled => ipcRenderer.invoke('libreShow:setPowerPoint', enabled === true),
     sendNow: () => ipcRenderer.invoke('libreShow:sendNow'),
+    showInstall: syncId => ipcRenderer.invoke('libreShow:show:install', { syncId: String(syncId || '') }),
+    showPlan: (request = {}) => ipcRenderer.invoke('libreShow:show:plan', {
+      sourceMode: request?.sourceMode,
+      leftOutScreenIds: Array.isArray(request?.leftOutScreenIds) ? request.leftOutScreenIds : [],
+      testOutput: request?.testOutput === true,
+      mode: request?.mode,
+      singleRoleId: request?.singleRoleId,
+      decisions: request?.decisions
+    }),
     onState: callback => {
       const listener = (_event, state) => callback(state);
       ipcRenderer.on('libreShow:stateChanged', listener);
