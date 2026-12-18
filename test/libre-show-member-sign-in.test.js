@@ -18,21 +18,28 @@ const fakeStorage = () => ({
 const manifest = origin => ({ kind: 'heritage-community', schemaVersion: 1, id: 'test-church', name: 'Test Church', apiBaseUrl: `${origin}/api`, auth: { method: 'email-magic-link' } });
 
 function setup({ church = 'https://church.example', answer = manifest } = {}) {
-  const rootPath = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'libre-show-sign-in-')));
+  // Reached through a link further up, as the temporary folder is on macOS (/var → /private/var),
+  // and spelled differently on Windows (short names): the sign-in must still be written safely.
+  const realParent = fs.mkdtempSync(path.join(os.tmpdir(), 'libre-show-sign-in-'));
+  const linkedParent = `${realParent}-link`;
+  fs.symlinkSync(realParent, linkedParent, process.platform === 'win32' ? 'junction' : 'dir');
+  const realRoot = path.join(realParent, 'libre-show');
+  const rootPath = path.join(linkedParent, 'libre-show');
   const opened = [];
   const signIn = new MemberSignIn({
     rootPath, storage: fakeStorage(), libreChurchUrl: 'https://libre.church/',
     openExternal: async url => { opened.push(url); },
     fetch: async url => new Response(JSON.stringify(answer(new URL(url).origin)), { headers: { 'Content-Type': 'application/json' } })
   });
-  return { signIn, opened, rootPath, church };
+  return { signIn, opened, rootPath, realRoot, church };
 }
 
 const session = { token: 't'.repeat(43), expiresAt: '2099-01-01T00:00:00.000Z', member: { id: 7, displayName: 'Oles Test', email: 'o@example.com' } };
 
-test('the browser opens libre.church’s hand-off page with a port of the app’s own; the sign-in comes back there', async () => {
-  const { signIn, opened, rootPath, church } = setup();
+test('the browser opens libre.church’s hand-off page with a port of the app’s own; the sign-in comes back there', async t => {
+  const { signIn, opened, rootPath, realRoot, church } = setup();
   const { url, done } = await signIn.start();
+  t.after(() => { signIn.cancel(); done.catch(() => {}); });
   assert.equal(opened[0], url);
   const asked = new URL(url);
   assert.equal(asked.origin + asked.pathname, 'https://libre.church/handoff');
@@ -51,7 +58,7 @@ test('the browser opens libre.church’s hand-off page with a port of the app’
   assert.equal(kept.church.name, 'Test Church');
   assert.equal(kept.church.apiBaseUrl, `${church}/api`);
   assert.equal(kept.session.member.displayName, 'Oles Test');
-  const onDisk = fs.readFileSync(path.join(rootPath, 'member-sign-in.json'), 'utf8');
+  const onDisk = fs.readFileSync(path.join(realRoot, 'member-sign-in.json'), 'utf8');
   assert.ok(!onDisk.includes(session.token), 'the sign-in is not kept in plain text');
   const again = new MemberSignIn({ rootPath, storage: fakeStorage(), openExternal: async () => {} });
   assert.equal((await again.current()).session.token, session.token, 'and it is there after a restart');

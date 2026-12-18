@@ -10,7 +10,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs/promises');
 const http = require('node:http');
 const path = require('node:path');
-const { atomicWriteFile } = require('../project/StorageSafety');
+const { atomicWriteFile, ensurePrivateDirectory } = require('../project/StorageSafety');
 
 const WAIT_MS = 15 * 60 * 1000;
 const MANIFEST_PATH = '/.well-known/heritage-community.json';
@@ -83,7 +83,10 @@ class MemberSignIn {
 
   async keep(value) {
     const secret = await this.storage.encryptStringAsync(JSON.stringify(value));
-    await atomicWriteFile(this.filePath, `${JSON.stringify({ version: 1, secret })}\n`, { rootPath: this.rootPath, maximumBytes: 64 * 1024 });
+    // Written under the folder's real path: the safe write refuses one spelled another way
+    // (a link on macOS, a short or differently cased name on Windows).
+    const root = await ensurePrivateDirectory(this.rootPath);
+    await atomicWriteFile(path.join(root, 'member-sign-in.json'), `${JSON.stringify({ version: 1, secret })}\n`, { rootPath: root, maximumBytes: 64 * 1024 });
     this.memory = value;
   }
 
@@ -112,7 +115,8 @@ class MemberSignIn {
     pending.finish = (error, value) => {
       if (this.pending === pending) this.pending = null;
       clearTimeout(timer);
-      setTimeout(() => server.close(), 200).unref?.();
+      // Closed at once when it failed; a moment later when it worked (the page is still told).
+      if (error) { server.close(); server.closeAllConnections?.(); } else setTimeout(() => server.close(), 200).unref?.();
       if (error) settle.reject(error); else settle.resolve(value);
     };
     this.pending = pending;
