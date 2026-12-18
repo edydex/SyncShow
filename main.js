@@ -7934,6 +7934,8 @@ function startLibreShowHost() {
   const { LibreShowHost } = require('./src/services/libre-show/LibreShowHost');
   libreShowHost = new LibreShowHost({
     userDataPath: app.getPath('userData'),
+    // The older Electron rehearsals drive the classic panel; a rehearsal of this window asks for it.
+    defaultLayout: isolatedTestUserData.active && process.env.SYNCSHOW_TEST_LAYOUT !== 'libre-show' ? 'classic' : 'libre-show',
     uiRoot: path.join(__dirname, 'assets', 'libre-show-ui'),
     connectionSummary: () => currentCommunityConnectionSummary({ refreshCapabilities: false }),
     connectionWithToken: async id => (await getCommunityServices()).connectionStore.getConnection(id),

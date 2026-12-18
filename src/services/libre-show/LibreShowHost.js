@@ -17,16 +17,17 @@ const { LIBRE_SHOW_ORIGIN, createLibreShowHandler, isLibreShowUrl } = require('.
 const SCOPE_MEMORY_MS = 3000;
 const PUSH_EVERY_MS = 15000;
 
-function readHostSettings(filePath) {
+/** `defaultLayout`: the layout before anyone chose one (the classic one for the older rehearsals). */
+function readHostSettings(filePath, defaultLayout = 'libre-show') {
   try {
     const value = JSON.parse(fs.readFileSync(filePath, 'utf8'));
     return {
       mode: value.mode === 'local' ? 'local' : null,
-      layout: value.layout === 'classic' ? 'classic' : 'libre-show',
+      layout: value.layout === 'classic' || value.layout === 'libre-show' ? value.layout : defaultLayout,
       powerPoint: typeof value.powerPoint === 'boolean' ? value.powerPoint : null
     };
   } catch {
-    return { mode: null, layout: 'libre-show', powerPoint: null };
+    return { mode: null, layout: defaultLayout, powerPoint: null };
   }
 }
 
@@ -44,11 +45,12 @@ class LibreShowHost {
    * @param {(bytes: Buffer, mediaType: string) => Promise<object>} [options.inspectAsset]
    * @param {() => boolean} [options.powerPointInUse] whether this install already uses PowerPoint
    * @param {() => void} [options.showLayout] opens the chosen layout in the control window
+   * @param {'libre-show'|'classic'} [options.defaultLayout] before anyone chose one
    */
   constructor(options) {
     this.options = options;
     this.settingsPath = path.join(options.userDataPath, 'libre-show', 'host.json');
-    this.settings = readHostSettings(this.settingsPath);
+    this.settings = readHostSettings(this.settingsPath, options.defaultLayout === 'classic' ? 'classic' : 'libre-show');
     this.scopeMemory = null;
     this.api = new LocalShowApi({
       rootPath: path.join(options.userDataPath, 'libre-show'),
