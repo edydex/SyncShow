@@ -63,7 +63,10 @@ function fakeChurch() {
 }
 
 function setup({ kind = 'church' } = {}) {
-  const rootPath = fs.mkdtempSync(path.join(os.tmpdir(), 'libre-show-api-'));
+  // Reached through a link, as the temporary folder is on macOS: the stores must still write safely.
+  const realRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'libre-show-api-'));
+  const rootPath = `${realRoot}-link`;
+  fs.symlinkSync(realRoot, rootPath, process.platform === 'win32' ? 'junction' : 'dir');
   const church = fakeChurch();
   const changes = [];
   const connection = { id: 'connection-1', baseUrl: 'https://church.example/', accessToken: 'secret-token', account: { displayName: 'Pat Example' }, canReadServiceDocuments: true, canWriteServiceDocuments: true };

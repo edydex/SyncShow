@@ -72,8 +72,11 @@ class LocalShowApi {
    */
   constructor({ rootPath, getScope, core, loadMerge, fetch: fetchImpl = globalThis.fetch, offlineAnswer = null, inspectAsset = null, onChange = () => {}, log = console, localSongsRoot = null }) {
     // On this computer alone, songs are kept here (with the classic layout's own songs).
-    this.localSongs = new LocalSongs({ rootPath: localSongsRoot || path.join(rootPath, 'local', 'songs') });
-    this.rootPath = rootPath;
+    this.localSongs = new LocalSongs({ rootPath: localSongsRoot || path.join(this.rootPath || rootPath, 'local', 'songs') });
+    // The folder's real path: the safe writes refuse a path reached through a link (as the
+    // temporary folder is on macOS, and some Windows profiles are).
+    require('node:fs').mkdirSync(rootPath, { recursive: true, mode: 0o700 });
+    this.rootPath = require('node:fs').realpathSync.native(rootPath);
     this.getScope = getScope;
     this.core = core;
     this.loadMerge = loadMerge;

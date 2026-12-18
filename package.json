@@ -1,5 +1,6 @@
 {
   "name": "sync-show",
+  "productName": "libre.show",
   "version": "2.3.0-preview.1",
   "description": "libre.show: synchronized configurable presentation outputs for church services",
   "main": "main.js",
